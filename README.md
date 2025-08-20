@@ -57,11 +57,11 @@ pip install -r requirements.txt
 An example with Training with StreamCheck (HuggingFace + DeepSpeed):
 
 ```bash
-accelerate launch --config_file "deepspeed_config_z3_qlora.yaml"  /home/users/u0001609/StreamingCheck/example/trainLLM.py \
+accelerate launch --config_file "deepspeed_config_z3_qlora.yaml"  StreamingCheck/example/trainLLM.py \
 --model_name_or_path "Qwen/Qwen2.5-7B" \
 --dataset_name "ccdv/pubmed-summarization" \
---dataset_path "/lvs0/rccs-hpbdrt/minqiu/local_datasets/pubmed-summarization" \
---output_dir "/lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1" \
+--dataset_path "local_datasets/pubmed-summarization" \
+--output_dir "Qwen2.5-7B-test1" \
 --splits "train" \
 --dataset_text_field "article" \
 --chat_template_format "none" \
