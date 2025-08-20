@@ -1,8 +1,0 @@
-{"time":"2025-08-20T03:04:51.789750938+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-20T03:04:51.789946739+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_030451-5c4i6ta5/logs/debug-core.log"}
-{"time":"2025-08-20T03:04:51.912871103+09:00","level":"INFO","msg":"created new stream","id":"5c4i6ta5"}
-{"time":"2025-08-20T03:04:51.912978503+09:00","level":"INFO","msg":"stream: started","id":"5c4i6ta5"}
-{"time":"2025-08-20T03:04:51.913009303+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"5c4i6ta5"}
-{"time":"2025-08-20T03:04:51.913066773+09:00","level":"INFO","msg":"sender: started","stream_id":"5c4i6ta5"}
-{"time":"2025-08-20T03:04:51.913054423+09:00","level":"INFO","msg":"handler: started","stream_id":"5c4i6ta5"}
-{"time":"2025-08-20T03:04:52.21085342+09:00","level":"INFO","msg":"Starting system monitor"}

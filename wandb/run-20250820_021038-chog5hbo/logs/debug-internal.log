@@ -1,8 +1,0 @@
-{"time":"2025-08-20T02:10:38.091174411+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-20T02:10:38.091366362+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_021038-chog5hbo/logs/debug-core.log"}
-{"time":"2025-08-20T02:10:38.215341618+09:00","level":"INFO","msg":"created new stream","id":"chog5hbo"}
-{"time":"2025-08-20T02:10:38.215407838+09:00","level":"INFO","msg":"stream: started","id":"chog5hbo"}
-{"time":"2025-08-20T02:10:38.215442548+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"chog5hbo"}
-{"time":"2025-08-20T02:10:38.215470918+09:00","level":"INFO","msg":"sender: started","stream_id":"chog5hbo"}
-{"time":"2025-08-20T02:10:38.215547698+09:00","level":"INFO","msg":"handler: started","stream_id":"chog5hbo"}
-{"time":"2025-08-20T02:10:38.560017942+09:00","level":"INFO","msg":"Starting system monitor"}

@@ -1,8 +1,0 @@
-{"time":"2025-08-20T00:59:41.833287762+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-20T00:59:41.833542123+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_005941-swxs3456/logs/debug-core.log"}
-{"time":"2025-08-20T00:59:41.956515454+09:00","level":"INFO","msg":"created new stream","id":"swxs3456"}
-{"time":"2025-08-20T00:59:41.956585054+09:00","level":"INFO","msg":"stream: started","id":"swxs3456"}
-{"time":"2025-08-20T00:59:41.956608724+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"swxs3456"}
-{"time":"2025-08-20T00:59:41.956636314+09:00","level":"INFO","msg":"sender: started","stream_id":"swxs3456"}
-{"time":"2025-08-20T00:59:41.956636514+09:00","level":"INFO","msg":"handler: started","stream_id":"swxs3456"}
-{"time":"2025-08-20T00:59:42.297618206+09:00","level":"INFO","msg":"Starting system monitor"}

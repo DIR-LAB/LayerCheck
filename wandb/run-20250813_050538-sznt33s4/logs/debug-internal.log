@@ -1,8 +1,0 @@
-{"time":"2025-08-13T05:05:38.504280354+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-13T05:05:38.504488705+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250813_050538-sznt33s4/logs/debug-core.log"}
-{"time":"2025-08-13T05:05:38.626444384+09:00","level":"INFO","msg":"created new stream","id":"sznt33s4"}
-{"time":"2025-08-13T05:05:38.626513634+09:00","level":"INFO","msg":"stream: started","id":"sznt33s4"}
-{"time":"2025-08-13T05:05:38.626577034+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"sznt33s4"}
-{"time":"2025-08-13T05:05:38.626597984+09:00","level":"INFO","msg":"handler: started","stream_id":"sznt33s4"}
-{"time":"2025-08-13T05:05:38.626603475+09:00","level":"INFO","msg":"sender: started","stream_id":"sznt33s4"}
-{"time":"2025-08-13T05:05:38.970992181+09:00","level":"INFO","msg":"Starting system monitor"}

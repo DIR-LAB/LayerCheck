@@ -1,8 +1,0 @@
-{"time":"2025-08-13T01:39:58.400201786+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-13T01:39:58.400417926+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250813_013958-bsia3kfa/logs/debug-core.log"}
-{"time":"2025-08-13T01:39:58.524093016+09:00","level":"INFO","msg":"created new stream","id":"bsia3kfa"}
-{"time":"2025-08-13T01:39:58.524368926+09:00","level":"INFO","msg":"stream: started","id":"bsia3kfa"}
-{"time":"2025-08-13T01:39:58.524404806+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"bsia3kfa"}
-{"time":"2025-08-13T01:39:58.524415256+09:00","level":"INFO","msg":"sender: started","stream_id":"bsia3kfa"}
-{"time":"2025-08-13T01:39:58.524458996+09:00","level":"INFO","msg":"handler: started","stream_id":"bsia3kfa"}
-{"time":"2025-08-13T01:39:58.885862141+09:00","level":"INFO","msg":"Starting system monitor"}

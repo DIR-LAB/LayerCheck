@@ -1,1 +1,0 @@
-{"_step":7,"_runtime":315.537523839,"train/global_step":80,"_timestamp":1.75552914766771e+09,"train/learning_rate":9.765787133115922e-06,"train/grad_norm":1.4974588785276173,"train/epoch":0.023717758671805516,"_wandb":{"runtime":407},"train/loss":1.6566}

@@ -1,8 +1,0 @@
-{"time":"2025-08-18T10:20:58.762940182+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-18T10:20:58.763144492+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250818_102058-zmuzl2pt/logs/debug-core.log"}
-{"time":"2025-08-18T10:20:58.885633574+09:00","level":"INFO","msg":"created new stream","id":"zmuzl2pt"}
-{"time":"2025-08-18T10:20:58.885730854+09:00","level":"INFO","msg":"stream: started","id":"zmuzl2pt"}
-{"time":"2025-08-18T10:20:58.885768984+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"zmuzl2pt"}
-{"time":"2025-08-18T10:20:58.885886394+09:00","level":"INFO","msg":"sender: started","stream_id":"zmuzl2pt"}
-{"time":"2025-08-18T10:20:58.885905754+09:00","level":"INFO","msg":"handler: started","stream_id":"zmuzl2pt"}
-{"time":"2025-08-18T10:20:59.177346449+09:00","level":"INFO","msg":"Starting system monitor"}

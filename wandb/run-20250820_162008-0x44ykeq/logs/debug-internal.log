@@ -1,9 +1,0 @@
-{"time":"2025-08-20T16:20:08.997369725+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-20T16:20:08.997594305+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_162008-0x44ykeq/logs/debug-core.log"}
-{"time":"2025-08-20T16:20:09.118581303+09:00","level":"INFO","msg":"created new stream","id":"0x44ykeq"}
-{"time":"2025-08-20T16:20:09.118691693+09:00","level":"INFO","msg":"stream: started","id":"0x44ykeq"}
-{"time":"2025-08-20T16:20:09.118737313+09:00","level":"INFO","msg":"handler: started","stream_id":"0x44ykeq"}
-{"time":"2025-08-20T16:20:09.118727673+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"0x44ykeq"}
-{"time":"2025-08-20T16:20:09.118763913+09:00","level":"INFO","msg":"sender: started","stream_id":"0x44ykeq"}
-{"time":"2025-08-20T16:20:09.527434905+09:00","level":"INFO","msg":"Starting system monitor"}
-{"time":"2025-08-20T16:20:28.457326063+09:00","level":"ERROR","msg":"runconsolelogs: failed to write to file: failed to open file: open /hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_162008-0x44ykeq/files/output.log: no such file or directory"}

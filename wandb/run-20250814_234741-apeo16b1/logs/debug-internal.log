@@ -1,8 +1,0 @@
-{"time":"2025-08-14T23:47:41.85175814+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
-{"time":"2025-08-14T23:47:41.852024809+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250814_234741-apeo16b1/logs/debug-core.log"}
-{"time":"2025-08-14T23:47:41.967966299+09:00","level":"INFO","msg":"created new stream","id":"apeo16b1"}
-{"time":"2025-08-14T23:47:41.968046498+09:00","level":"INFO","msg":"stream: started","id":"apeo16b1"}
-{"time":"2025-08-14T23:47:41.968119768+09:00","level":"INFO","msg":"handler: started","stream_id":"apeo16b1"}
-{"time":"2025-08-14T23:47:41.968145838+09:00","level":"INFO","msg":"sender: started","stream_id":"apeo16b1"}
-{"time":"2025-08-14T23:47:41.968132418+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"apeo16b1"}
-{"time":"2025-08-14T23:47:42.270447639+09:00","level":"INFO","msg":"Starting system monitor"}
