@@ -101,6 +101,23 @@ accelerate launch --config_file "deepspeed_config_z3_qlora.yaml"  /home/users/u0
 --bnb_4bit_quant_storage_dtype "bfloat16"
 ```
 
+The config of StreamingCheck are in the file: trainLLM.py, especially the config of the revised optimizer:
+
+```python
+optimizer = AdamX(
+    param_groups,
+    lr=1e-5,
+    layer_num=28,
+    K=100.0,
+    threshold_end=1e-5,
+    layers_to_checkpoint=[], 
+    update_log_path="logs/updates.jsonl",
+    thr_log_path="logs/thr.jsonl",
+    flag_log_path="logs/flags.jsonl",
+    only_rank0=True,
+)
+```
+
 Select layers & Merge with LLMTailor:
 
 ```bash
