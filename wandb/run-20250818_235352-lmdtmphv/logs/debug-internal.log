@@ -1,0 +1,11 @@
+{"time":"2025-08-18T23:53:52.133510656+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-18T23:53:52.133737036+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250818_235352-lmdtmphv/logs/debug-core.log"}
+{"time":"2025-08-18T23:53:52.256796895+09:00","level":"INFO","msg":"created new stream","id":"lmdtmphv"}
+{"time":"2025-08-18T23:53:52.256869925+09:00","level":"INFO","msg":"stream: started","id":"lmdtmphv"}
+{"time":"2025-08-18T23:53:52.256984235+09:00","level":"INFO","msg":"sender: started","stream_id":"lmdtmphv"}
+{"time":"2025-08-18T23:53:52.257034775+09:00","level":"INFO","msg":"handler: started","stream_id":"lmdtmphv"}
+{"time":"2025-08-18T23:53:52.256982925+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"lmdtmphv"}
+{"time":"2025-08-18T23:53:52.574017302+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-19T00:00:39.947118567+09:00","level":"INFO","msg":"stream: closing","id":"lmdtmphv"}
+{"time":"2025-08-19T00:00:39.947187007+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-19T00:00:39.9485194+09:00","level":"INFO","msg":"Stopped system monitor"}

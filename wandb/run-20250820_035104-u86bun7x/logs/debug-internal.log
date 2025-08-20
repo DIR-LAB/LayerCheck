@@ -1,0 +1,8 @@
+{"time":"2025-08-20T03:51:04.799717899+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-20T03:51:04.799963619+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_035104-u86bun7x/logs/debug-core.log"}
+{"time":"2025-08-20T03:51:04.922931108+09:00","level":"INFO","msg":"created new stream","id":"u86bun7x"}
+{"time":"2025-08-20T03:51:04.923016358+09:00","level":"INFO","msg":"stream: started","id":"u86bun7x"}
+{"time":"2025-08-20T03:51:04.923094888+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"u86bun7x"}
+{"time":"2025-08-20T03:51:04.923138158+09:00","level":"INFO","msg":"handler: started","stream_id":"u86bun7x"}
+{"time":"2025-08-20T03:51:04.923150288+09:00","level":"INFO","msg":"sender: started","stream_id":"u86bun7x"}
+{"time":"2025-08-20T03:51:05.336629617+09:00","level":"INFO","msg":"Starting system monitor"}

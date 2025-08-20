@@ -1,0 +1,25 @@
+  6%|██▏                                   | 100/1742 [04:06<1:06:56,  2.45s/it]
+{'loss': 2.1397, 'grad_norm': 4.825176063204358, 'learning_rate': 9.94833524684271e-06, 'num_tokens': 325610.0, 'mean_token_accuracy': 0.5609003245830536, 'epoch': 0.01}
+{'loss': 1.976, 'grad_norm': 4.469792708461761, 'learning_rate': 9.890929965556832e-06, 'num_tokens': 650036.0, 'mean_token_accuracy': 0.5778670459985733, 'epoch': 0.01}
+{'loss': 1.8803, 'grad_norm': 3.990958896861148, 'learning_rate': 9.833524684270954e-06, 'num_tokens': 976251.0, 'mean_token_accuracy': 0.5892605274915695, 'epoch': 0.02}
+{'loss': 1.8085, 'grad_norm': 2.3787509067654344, 'learning_rate': 9.776119402985076e-06, 'num_tokens': 1301013.0, 'mean_token_accuracy': 0.5973050147294998, 'epoch': 0.02}
+{'loss': 1.7962, 'grad_norm': 2.165979703676167, 'learning_rate': 9.718714121699197e-06, 'num_tokens': 1627275.0, 'mean_token_accuracy': 0.5996451377868652, 'epoch': 0.03}
+{'loss': 1.7776, 'grad_norm': 2.0572744276245944, 'learning_rate': 9.661308840413319e-06, 'num_tokens': 1953045.0, 'mean_token_accuracy': 0.6042102485895157, 'epoch': 0.03}
+{'loss': 1.7841, 'grad_norm': 1.8822232028638903, 'learning_rate': 9.60390355912744e-06, 'num_tokens': 2279206.0, 'mean_token_accuracy': 0.5992962449789048, 'epoch': 0.04}
+{'loss': 1.7766, 'grad_norm': 1.8447345088546878, 'learning_rate': 9.546498277841562e-06, 'num_tokens': 2604205.0, 'mean_token_accuracy': 0.6006314724683761, 'epoch': 0.05}
+{'loss': 1.7537, 'grad_norm': 1.9334945659161054, 'learning_rate': 9.489092996555684e-06, 'num_tokens': 2930839.0, 'mean_token_accuracy': 0.6050150454044342, 'epoch': 0.05}
+{'loss': 1.7418, 'grad_norm': 1.8834916836460087, 'learning_rate': 9.431687715269806e-06, 'num_tokens': 3257086.0, 'mean_token_accuracy': 0.6063521027565002, 'epoch': 0.06}
+***** Running Evaluation *****
+  Num examples = 6197
+  Batch size = 4
+  6%|██▏                                   | 100/1742 [06:41<1:06:56,  2.45s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/config.json
+{'eval_loss': 1.740904450416565, 'eval_runtime': 154.887, 'eval_samples_per_second': 40.01, 'eval_steps_per_second': 1.253, 'eval_num_tokens': 3257086.0, 'eval_mean_token_accuracy': 0.6070837074333859, 'epoch': 0.06}
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/special_tokens_map.json
+[2025-08-13 01:47:01,621] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step100 is begin to save!
+[2025-08-13 01:47:01,632] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/global_step100/zero_pp_rank_0_mp_rank_00_model_states.pt
+  6%|██▎                                   | 108/1742 [07:44<3:19:52,  7.34s/it]

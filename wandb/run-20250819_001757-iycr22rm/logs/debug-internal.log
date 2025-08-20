@@ -1,0 +1,16 @@
+{"time":"2025-08-19T00:17:57.828552158+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-19T00:17:57.828756708+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250819_001757-iycr22rm/logs/debug-core.log"}
+{"time":"2025-08-19T00:17:57.953816009+09:00","level":"INFO","msg":"created new stream","id":"iycr22rm"}
+{"time":"2025-08-19T00:17:57.953961159+09:00","level":"INFO","msg":"stream: started","id":"iycr22rm"}
+{"time":"2025-08-19T00:17:57.954018429+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:17:57.954064599+09:00","level":"INFO","msg":"sender: started","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:17:57.954061119+09:00","level":"INFO","msg":"handler: started","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:17:58.415105507+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-19T00:23:29.651741701+09:00","level":"INFO","msg":"stream: closing","id":"iycr22rm"}
+{"time":"2025-08-19T00:23:29.651841321+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-19T00:23:29.652678264+09:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-08-19T00:23:30.479195009+09:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-08-19T00:23:30.745873993+09:00","level":"INFO","msg":"handler: closed","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:23:30.745906294+09:00","level":"INFO","msg":"sender: closed","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:23:30.745898374+09:00","level":"INFO","msg":"writer: Close: closed","stream_id":"iycr22rm"}
+{"time":"2025-08-19T00:23:30.746365285+09:00","level":"INFO","msg":"stream: closed","id":"iycr22rm"}

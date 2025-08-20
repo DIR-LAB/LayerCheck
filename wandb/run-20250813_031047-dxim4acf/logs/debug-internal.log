@@ -1,0 +1,8 @@
+{"time":"2025-08-13T03:10:47.958643918+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-13T03:10:47.958858278+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250813_031047-dxim4acf/logs/debug-core.log"}
+{"time":"2025-08-13T03:10:48.081206725+09:00","level":"INFO","msg":"created new stream","id":"dxim4acf"}
+{"time":"2025-08-13T03:10:48.081514475+09:00","level":"INFO","msg":"stream: started","id":"dxim4acf"}
+{"time":"2025-08-13T03:10:48.081547755+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"dxim4acf"}
+{"time":"2025-08-13T03:10:48.081556415+09:00","level":"INFO","msg":"handler: started","stream_id":"dxim4acf"}
+{"time":"2025-08-13T03:10:48.081574685+09:00","level":"INFO","msg":"sender: started","stream_id":"dxim4acf"}
+{"time":"2025-08-13T03:10:48.511907495+09:00","level":"INFO","msg":"Starting system monitor"}

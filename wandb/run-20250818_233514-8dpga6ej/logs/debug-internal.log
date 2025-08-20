@@ -1,0 +1,11 @@
+{"time":"2025-08-18T23:35:14.277608681+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-18T23:35:14.277803901+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250818_233514-8dpga6ej/logs/debug-core.log"}
+{"time":"2025-08-18T23:35:14.402041408+09:00","level":"INFO","msg":"created new stream","id":"8dpga6ej"}
+{"time":"2025-08-18T23:35:14.402106158+09:00","level":"INFO","msg":"stream: started","id":"8dpga6ej"}
+{"time":"2025-08-18T23:35:14.402133118+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"8dpga6ej"}
+{"time":"2025-08-18T23:35:14.402191448+09:00","level":"INFO","msg":"handler: started","stream_id":"8dpga6ej"}
+{"time":"2025-08-18T23:35:14.402163898+09:00","level":"INFO","msg":"sender: started","stream_id":"8dpga6ej"}
+{"time":"2025-08-18T23:35:14.748979037+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-18T23:42:09.812984085+09:00","level":"INFO","msg":"stream: closing","id":"8dpga6ej"}
+{"time":"2025-08-18T23:42:09.813060125+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-18T23:42:09.815691872+09:00","level":"INFO","msg":"Stopped system monitor"}

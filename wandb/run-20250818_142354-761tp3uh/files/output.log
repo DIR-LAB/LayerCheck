@@ -1,0 +1,129 @@
+  3%|▉                                      | 85/3373 [05:35<3:38:35,  3.99s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85
+{'loss': 1.7671, 'grad_norm': 1.7537976887037707, 'learning_rate': 9.97331752149422e-06, 'epoch': 0.0}
+{'loss': 1.6955, 'grad_norm': 1.6944396623942808, 'learning_rate': 9.943670323154463e-06, 'epoch': 0.01}
+{'loss': 1.6879, 'grad_norm': 1.8223569704399172, 'learning_rate': 9.914023124814706e-06, 'epoch': 0.01}
+{'loss': 1.6922, 'grad_norm': 1.5703825917782475, 'learning_rate': 9.884375926474949e-06, 'epoch': 0.01}
+{'loss': 1.6953, 'grad_norm': 1.4467615047710671, 'learning_rate': 9.854728728135192e-06, 'epoch': 0.01}
+{'loss': 1.672, 'grad_norm': 1.5955608685244989, 'learning_rate': 9.825081529795435e-06, 'epoch': 0.02}
+{'loss': 1.6864, 'grad_norm': 1.6707624524459068, 'learning_rate': 9.795434331455679e-06, 'epoch': 0.02}
+{'loss': 1.6566, 'grad_norm': 1.4974588785276173, 'learning_rate': 9.765787133115922e-06, 'epoch': 0.02}
+layers_to_save: [28]
+layers: [28]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/special_tokens_map.json
+[2025-08-18 14:29:35,409] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step85 is begin to save!
+[2025-08-18 14:29:35,418] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-85/global_step85/zero_pp_rank_0_mp_rank_00_model_states.pt
+layers_to_save: [29]
+  3%|▉                                     | 86/3373 [06:14<13:02:51, 14.29s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86
+layers: [29]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/special_tokens_map.json
+[2025-08-18 14:30:14,037] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step86 is begin to save!
+[2025-08-18 14:30:14,046] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-86/global_step86/zero_pp_rank_0_mp_rank_00_model_states.pt
+layers_to_save: [29]
+  3%|▉                                     | 87/3373 [06:43<17:19:25, 18.98s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87
+layers: [29]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/special_tokens_map.json
+[2025-08-18 14:30:43,786] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step87 is begin to save!
+[2025-08-18 14:30:43,793] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-87/global_step87/zero_pp_rank_0_mp_rank_00_model_states.pt
+layers_to_save: [28]
+  3%|▉                                     | 88/3373 [07:13<20:13:53, 22.17s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88
+layers: [28]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/special_tokens_map.json
+[2025-08-18 14:31:12,900] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step88 is begin to save!
+[2025-08-18 14:31:12,908] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-88/global_step88/zero_pp_rank_0_mp_rank_00_model_states.pt
+layers_to_save: [11, 21, 27, 30]
+  3%|█                                     | 89/3373 [07:43<22:19:17, 24.47s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89
+layers: [11, 21, 27, 30]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/special_tokens_map.json
+[2025-08-18 14:31:44,801] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step89 is begin to save!
+[2025-08-18 14:31:44,808] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-89/global_step89/zero_pp_rank_0_mp_rank_00_model_states.pt
+layers_to_save: [28]
+  3%|█                                     | 90/3373 [08:15<24:21:06, 26.70s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90
+{'loss': 1.6894, 'grad_norm': 1.5831889028395243, 'learning_rate': 9.736139934776163e-06, 'epoch': 0.03}
+layers: [28]
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/special_tokens_map.json
+[2025-08-18 14:32:14,494] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step90 is begin to save!
+[2025-08-18 14:32:14,503] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-90/global_step90/zero_pp_rank_0_mp_rank_00_model_states.pt
+Traceback (most recent call last):
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 398, in <module>
+    main(model_args, data_args, training_args)
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 382, in main
+    trainer.train(resume_from_checkpoint=checkpoint)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2664, in _inner_training_loop
+    self._maybe_log_save_evaluate(
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3144, in _maybe_log_save_evaluate
+    self._save_checkpoint(model, trial)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3252, in _save_checkpoint
+    self._save_optimizer_and_scheduler(output_dir)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3368, in _save_optimizer_and_scheduler
+    self.model_wrapped.save_checkpoint(output_dir)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 3391, in save_checkpoint
+    self._save_zero_checkpoint(save_dir, tag)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 3774, in _save_zero_checkpoint
+    self.checkpoint_engine.save(zero_sd, zero_checkpoint_name)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/checkpoint_engine/torch_checkpoint_engine.py", line 32, in save
+    torch.save(state_dict, path, _use_new_zipfile_serialization=self.zipfile_serialization)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/serialization.py", line 967, in save
+    _save(
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/serialization.py", line 1268, in _save
+    zip_file.write_record(name, storage, num_bytes)
+KeyboardInterrupt
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 398, in <module>
+[rank0]:     main(model_args, data_args, training_args)
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 382, in main
+[rank0]:     trainer.train(resume_from_checkpoint=checkpoint)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+[rank0]:     return inner_training_loop(
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2664, in _inner_training_loop
+[rank0]:     self._maybe_log_save_evaluate(
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3144, in _maybe_log_save_evaluate
+[rank0]:     self._save_checkpoint(model, trial)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3252, in _save_checkpoint
+[rank0]:     self._save_optimizer_and_scheduler(output_dir)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3368, in _save_optimizer_and_scheduler
+[rank0]:     self.model_wrapped.save_checkpoint(output_dir)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 3391, in save_checkpoint
+[rank0]:     self._save_zero_checkpoint(save_dir, tag)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 3774, in _save_zero_checkpoint
+[rank0]:     self.checkpoint_engine.save(zero_sd, zero_checkpoint_name)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/checkpoint_engine/torch_checkpoint_engine.py", line 32, in save
+[rank0]:     torch.save(state_dict, path, _use_new_zipfile_serialization=self.zipfile_serialization)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/serialization.py", line 967, in save
+[rank0]:     _save(
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/serialization.py", line 1268, in _save
+[rank0]:     zip_file.write_record(name, storage, num_bytes)
+[rank0]: KeyboardInterrupt

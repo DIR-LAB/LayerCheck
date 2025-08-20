@@ -1,0 +1,141 @@
+  6%|██▏                                   | 100/1742 [04:06<1:08:27,  2.50s/it]
+{'loss': 2.1397, 'grad_norm': 4.825176063204358, 'learning_rate': 9.94833524684271e-06, 'num_tokens': 325610.0, 'mean_token_accuracy': 0.5609003245830536, 'epoch': 0.01}
+{'loss': 1.976, 'grad_norm': 4.469792708461761, 'learning_rate': 9.890929965556832e-06, 'num_tokens': 650036.0, 'mean_token_accuracy': 0.5778670459985733, 'epoch': 0.01}
+{'loss': 1.8803, 'grad_norm': 3.990958896861148, 'learning_rate': 9.833524684270954e-06, 'num_tokens': 976251.0, 'mean_token_accuracy': 0.5892605274915695, 'epoch': 0.02}
+{'loss': 1.8085, 'grad_norm': 2.3787509067654344, 'learning_rate': 9.776119402985076e-06, 'num_tokens': 1301013.0, 'mean_token_accuracy': 0.5973050147294998, 'epoch': 0.02}
+{'loss': 1.7962, 'grad_norm': 2.165979703676167, 'learning_rate': 9.718714121699197e-06, 'num_tokens': 1627275.0, 'mean_token_accuracy': 0.5996451377868652, 'epoch': 0.03}
+{'loss': 1.7776, 'grad_norm': 2.0572744276245944, 'learning_rate': 9.661308840413319e-06, 'num_tokens': 1953045.0, 'mean_token_accuracy': 0.6042102485895157, 'epoch': 0.03}
+{'loss': 1.7841, 'grad_norm': 1.8822232028638903, 'learning_rate': 9.60390355912744e-06, 'num_tokens': 2279206.0, 'mean_token_accuracy': 0.5992962449789048, 'epoch': 0.04}
+{'loss': 1.7766, 'grad_norm': 1.8447345088546878, 'learning_rate': 9.546498277841562e-06, 'num_tokens': 2604205.0, 'mean_token_accuracy': 0.6006314724683761, 'epoch': 0.05}
+{'loss': 1.7537, 'grad_norm': 1.9334945659161054, 'learning_rate': 9.489092996555684e-06, 'num_tokens': 2930839.0, 'mean_token_accuracy': 0.6050150454044342, 'epoch': 0.05}
+{'loss': 1.7418, 'grad_norm': 1.8834916836460087, 'learning_rate': 9.431687715269806e-06, 'num_tokens': 3257086.0, 'mean_token_accuracy': 0.6063521027565002, 'epoch': 0.06}
+***** Running Evaluation *****
+  Num examples = 6197
+  Batch size = 4
+  6%|██▏                                   | 100/1742 [06:41<1:08:27,  2.50s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/config.json
+{'eval_loss': 1.740904450416565, 'eval_runtime': 155.3279, 'eval_samples_per_second': 39.896, 'eval_steps_per_second': 1.249, 'eval_num_tokens': 3257086.0, 'eval_mean_token_accuracy': 0.6070837074333859, 'epoch': 0.06}
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/special_tokens_map.json
+[2025-08-13 04:40:21,689] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step100 is begin to save!
+[2025-08-13 04:40:21,699] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-100/global_step100/zero_pp_rank_0_mp_rank_00_model_states.pt
+ 11%|████▎                                 | 200/1742 [11:34<1:03:16,  2.46s/it]
+{'loss': 1.7389, 'grad_norm': 1.9757816984041867, 'learning_rate': 9.374282433983927e-06, 'num_tokens': 3582381.0, 'mean_token_accuracy': 0.6075005650520324, 'epoch': 0.06}
+{'loss': 1.7646, 'grad_norm': 1.9928720756700806, 'learning_rate': 9.316877152698049e-06, 'num_tokens': 3908708.0, 'mean_token_accuracy': 0.6020940333604813, 'epoch': 0.07}
+{'loss': 1.7149, 'grad_norm': 1.8341928374399739, 'learning_rate': 9.25947187141217e-06, 'num_tokens': 4234866.0, 'mean_token_accuracy': 0.6106729120016098, 'epoch': 0.07}
+{'loss': 1.7182, 'grad_norm': 1.8715894329209386, 'learning_rate': 9.202066590126292e-06, 'num_tokens': 4559690.0, 'mean_token_accuracy': 0.610212042927742, 'epoch': 0.08}
+{'loss': 1.7053, 'grad_norm': 1.9510220452887195, 'learning_rate': 9.144661308840414e-06, 'num_tokens': 4884920.0, 'mean_token_accuracy': 0.6148650497198105, 'epoch': 0.09}
+{'loss': 1.715, 'grad_norm': 1.9102200234733677, 'learning_rate': 9.087256027554536e-06, 'num_tokens': 5211330.0, 'mean_token_accuracy': 0.6108413219451905, 'epoch': 0.09}
+{'loss': 1.7484, 'grad_norm': 1.8152158188220273, 'learning_rate': 9.029850746268657e-06, 'num_tokens': 5536242.0, 'mean_token_accuracy': 0.6046503394842148, 'epoch': 0.1}
+{'loss': 1.7044, 'grad_norm': 1.81137298300942, 'learning_rate': 8.972445464982779e-06, 'num_tokens': 5861320.0, 'mean_token_accuracy': 0.6133952736854553, 'epoch': 0.1}
+{'loss': 1.7152, 'grad_norm': 1.873666963942969, 'learning_rate': 8.9150401836969e-06, 'num_tokens': 6186540.0, 'mean_token_accuracy': 0.6120213270187378, 'epoch': 0.11}
+{'loss': 1.7319, 'grad_norm': 1.896859207871293, 'learning_rate': 8.857634902411024e-06, 'num_tokens': 6513063.0, 'mean_token_accuracy': 0.6071908056735993, 'epoch': 0.11}
+***** Running Evaluation *****
+  Num examples = 6197
+  Batch size = 4
+ 11%|████▎                                 | 200/1742 [14:09<1:03:16,  2.46s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/config.json
+{'eval_loss': 1.7119004726409912, 'eval_runtime': 154.9723, 'eval_samples_per_second': 39.988, 'eval_steps_per_second': 1.252, 'eval_num_tokens': 6513063.0, 'eval_mean_token_accuracy': 0.6120209703125905, 'epoch': 0.11}
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/special_tokens_map.json
+[2025-08-13 04:47:50,199] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step200 is begin to save!
+[2025-08-13 04:47:50,206] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-200/global_step200/zero_pp_rank_0_mp_rank_00_model_states.pt
+ 14%|█████▍                                | 252/1742 [17:01<1:01:03,  2.46s/it]Traceback (most recent call last):
+{'loss': 1.6904, 'grad_norm': 1.8417736769331092, 'learning_rate': 8.800229621125146e-06, 'num_tokens': 6839349.0, 'mean_token_accuracy': 0.6152849406003952, 'epoch': 0.12}
+{'loss': 1.6774, 'grad_norm': 1.706959960028041, 'learning_rate': 8.742824339839265e-06, 'num_tokens': 7164145.0, 'mean_token_accuracy': 0.6198028117418289, 'epoch': 0.13}
+{'loss': 1.7219, 'grad_norm': 1.8516098968722903, 'learning_rate': 8.685419058553387e-06, 'num_tokens': 7490225.0, 'mean_token_accuracy': 0.6109990268945694, 'epoch': 0.13}
+{'loss': 1.6976, 'grad_norm': 1.8269229815730381, 'learning_rate': 8.628013777267509e-06, 'num_tokens': 7815508.0, 'mean_token_accuracy': 0.6154831677675248, 'epoch': 0.14}
+{'loss': 1.7122, 'grad_norm': 1.7570277600508177, 'learning_rate': 8.57060849598163e-06, 'num_tokens': 8140617.0, 'mean_token_accuracy': 0.6111892551183701, 'epoch': 0.14}
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 385, in <module>
+    main(model_args, data_args, training_args)
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 369, in main
+    trainer.train(resume_from_checkpoint=checkpoint)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+    return super().training_step(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3845, in training_step
+    self.accelerator.backward(loss, **kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/accelerator.py", line 2726, in backward
+    self.deepspeed_engine_wrapped.backward(loss, sync_gradients=self.sync_gradients, **kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/utils/deepspeed.py", line 281, in backward
+    self.engine.step()
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2432, in step
+    self._take_model_step(lr_kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2332, in _take_model_step
+    self.optimizer.step()
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+    ret_val = func(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 2146, in step
+    self._optimizer_step(sub_group_id)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 1000, in _optimizer_step
+    self.optimizer.step()
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/lr_scheduler.py", line 133, in wrapper
+    return func.__get__(opt, opt.__class__)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/optimizer.py", line 516, in wrapper
+    out = func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/optimizer.py", line 81, in _use_grad
+    ret = func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/hs/work0/home/users/u0001609/StreamingCheck/src/streamingcheck/integration/optim/adamx.py", line 234, in step
+    set_layers_to_checkpoint(flag)
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+NameError: name 'set_layers_to_checkpoint' is not defined
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 385, in <module>
+[rank0]:     main(model_args, data_args, training_args)
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 369, in main
+[rank0]:     trainer.train(resume_from_checkpoint=checkpoint)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+[rank0]:     return inner_training_loop(
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+[rank0]:     tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+[rank0]:     return super().training_step(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3845, in training_step
+[rank0]:     self.accelerator.backward(loss, **kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/accelerator.py", line 2726, in backward
+[rank0]:     self.deepspeed_engine_wrapped.backward(loss, sync_gradients=self.sync_gradients, **kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/utils/deepspeed.py", line 281, in backward
+[rank0]:     self.engine.step()
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2432, in step
+[rank0]:     self._take_model_step(lr_kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2332, in _take_model_step
+[rank0]:     self.optimizer.step()
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+[rank0]:     ret_val = func(*args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 2146, in step
+[rank0]:     self._optimizer_step(sub_group_id)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 1000, in _optimizer_step
+[rank0]:     self.optimizer.step()
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/lr_scheduler.py", line 133, in wrapper
+[rank0]:     return func.__get__(opt, opt.__class__)(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/optimizer.py", line 516, in wrapper
+[rank0]:     out = func(*args, **kwargs)
+[rank0]:           ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/optim/optimizer.py", line 81, in _use_grad
+[rank0]:     ret = func(*args, **kwargs)
+[rank0]:           ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/hs/work0/home/users/u0001609/StreamingCheck/src/streamingcheck/integration/optim/adamx.py", line 234, in step
+[rank0]:     set_layers_to_checkpoint(flag)
+[rank0]:     ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: NameError: name 'set_layers_to_checkpoint' is not defined

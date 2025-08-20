@@ -1,0 +1,43 @@
+  1%|▍                                      | 17/1742 [00:42<1:08:06,  2.37s/it]Traceback (most recent call last):
+{'loss': 3.0351, 'grad_norm': 8.346687208875519, 'learning_rate': 9.948335246842711e-05, 'num_tokens': 325610.0, 'mean_token_accuracy': 0.46339976191520693, 'epoch': 0.01}
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 380, in <module>
+    main(model_args, data_args, training_args)
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 364, in main
+    trainer.train(resume_from_checkpoint=checkpoint)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+    return super().training_step(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3796, in training_step
+    loss = self.compute_loss(model, inputs, num_items_in_batch=num_items_in_batch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 865, in compute_loss
+    num_tokens_in_batch = self.accelerator.gather_for_metrics(inputs["attention_mask"].sum()).sum().item()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 380, in <module>
+[rank0]:     main(model_args, data_args, training_args)
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 364, in main
+[rank0]:     trainer.train(resume_from_checkpoint=checkpoint)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+[rank0]:     return inner_training_loop(
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+[rank0]:     tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+[rank0]:     return super().training_step(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3796, in training_step
+[rank0]:     loss = self.compute_loss(model, inputs, num_items_in_batch=num_items_in_batch)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 865, in compute_loss
+[rank0]:     num_tokens_in_batch = self.accelerator.gather_for_metrics(inputs["attention_mask"].sum()).sum().item()
+[rank0]:                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: KeyboardInterrupt

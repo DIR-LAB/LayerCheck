@@ -1,0 +1,8 @@
+{"time":"2025-08-20T16:25:40.681844553+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-20T16:25:40.682076294+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250820_162540-tuf6ustb/logs/debug-core.log"}
+{"time":"2025-08-20T16:25:40.80412517+09:00","level":"INFO","msg":"created new stream","id":"tuf6ustb"}
+{"time":"2025-08-20T16:25:40.8042343+09:00","level":"INFO","msg":"stream: started","id":"tuf6ustb"}
+{"time":"2025-08-20T16:25:40.80428193+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"tuf6ustb"}
+{"time":"2025-08-20T16:25:40.80431775+09:00","level":"INFO","msg":"handler: started","stream_id":"tuf6ustb"}
+{"time":"2025-08-20T16:25:40.80436494+09:00","level":"INFO","msg":"sender: started","stream_id":"tuf6ustb"}
+{"time":"2025-08-20T16:25:41.094640133+09:00","level":"INFO","msg":"Starting system monitor"}

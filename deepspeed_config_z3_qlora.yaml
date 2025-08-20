@@ -1,0 +1,37 @@
+compute_environment: LOCAL_MACHINE                                                                                                                                           
+debug: false
+deepspeed_config:
+  deepspeed_multinode_launcher: standard
+  offload_optimizer_device: none
+  offload_param_device: none
+  zero_optimization:
+    stage: 3
+    # ① 写 checkpoint 时，强制把各 GPU 的 16-bit 分片聚合到 rank-0
+    stage3_gather_16bit_weights_on_model_save: true
+    # ② 把一次可同时聚合的元素上限抬到 1e10（≈20 GB BF16），
+    #    足够容纳 Qwen-14B 的最大权重块
+    stage3_max_live_parameters: 1e10
+    overlap_comm: false
+    stage3_prefetch_bucket_size: 0
+
+  zero3_init_flag: true
+  zero3_save_16bit_model: true
+  zero_stage: 3
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: true
+  bf16:
+    enabled: true
+distributed_type: DEEPSPEED
+downcast_bf16: 'no'
+machine_rank: 0
+main_training_function: main
+mixed_precision: bf16
+num_machines: 1
+num_processes: 8
+rdzv_backend: static
+same_network: true
+tpu_env: []
+tpu_use_cluster: false
+tpu_use_sudo: false
+use_cpu: false

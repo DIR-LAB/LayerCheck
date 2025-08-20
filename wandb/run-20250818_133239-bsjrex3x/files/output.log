@@ -1,0 +1,16 @@
+  3%|█▏                                    | 100/3373 [06:49<3:42:20,  4.08s/it]
+{'loss': 1.7671, 'grad_norm': 1.7795549732222014, 'learning_rate': 9.97331752149422e-06, 'epoch': 0.0}
+{'loss': 1.6946, 'grad_norm': 1.7410768375821393, 'learning_rate': 9.943670323154463e-06, 'epoch': 0.01}
+{'loss': 1.6873, 'grad_norm': 1.7436035894355564, 'learning_rate': 9.914023124814706e-06, 'epoch': 0.01}
+{'loss': 1.6912, 'grad_norm': 1.5340052963781365, 'learning_rate': 9.884375926474949e-06, 'epoch': 0.01}
+{'loss': 1.695, 'grad_norm': 1.4452654723594534, 'learning_rate': 9.854728728135192e-06, 'epoch': 0.01}
+{'loss': 1.6722, 'grad_norm': 1.605681850897864, 'learning_rate': 9.825081529795435e-06, 'epoch': 0.02}
+{'loss': 1.6872, 'grad_norm': 1.6907733500015725, 'learning_rate': 9.795434331455679e-06, 'epoch': 0.02}
+{'loss': 1.6576, 'grad_norm': 1.4963696800594575, 'learning_rate': 9.765787133115922e-06, 'epoch': 0.02}
+{'loss': 1.6895, 'grad_norm': 1.6320949163892662, 'learning_rate': 9.736139934776163e-06, 'epoch': 0.03}
+{'loss': 1.6554, 'grad_norm': 1.4056750326797294, 'learning_rate': 9.706492736436408e-06, 'epoch': 0.03}
+***** Running Evaluation *****
+  Num examples = 11993
+  Batch size = 4
+
+ 35%|██████████████▍                          | 132/375 [02:22<04:19,  1.07s/it]

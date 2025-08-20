@@ -1,0 +1,92 @@
+  5%|█▉                                     | 89/1742 [03:39<1:07:54,  2.47s/it]Traceback (most recent call last):
+{'loss': 2.1397, 'grad_norm': 4.825176063204358, 'learning_rate': 9.94833524684271e-06, 'num_tokens': 325610.0, 'mean_token_accuracy': 0.5609003245830536, 'epoch': 0.01}
+{'loss': 1.976, 'grad_norm': 4.469792708461761, 'learning_rate': 9.890929965556832e-06, 'num_tokens': 650036.0, 'mean_token_accuracy': 0.5778670459985733, 'epoch': 0.01}
+{'loss': 1.8803, 'grad_norm': 3.990958896861148, 'learning_rate': 9.833524684270954e-06, 'num_tokens': 976251.0, 'mean_token_accuracy': 0.5892605274915695, 'epoch': 0.02}
+{'loss': 1.8085, 'grad_norm': 2.3787509067654344, 'learning_rate': 9.776119402985076e-06, 'num_tokens': 1301013.0, 'mean_token_accuracy': 0.5973050147294998, 'epoch': 0.02}
+{'loss': 1.7962, 'grad_norm': 2.165979703676167, 'learning_rate': 9.718714121699197e-06, 'num_tokens': 1627275.0, 'mean_token_accuracy': 0.5996451377868652, 'epoch': 0.03}
+{'loss': 1.7776, 'grad_norm': 2.0572744276245944, 'learning_rate': 9.661308840413319e-06, 'num_tokens': 1953045.0, 'mean_token_accuracy': 0.6042102485895157, 'epoch': 0.03}
+{'loss': 1.7841, 'grad_norm': 1.8822232028638903, 'learning_rate': 9.60390355912744e-06, 'num_tokens': 2279206.0, 'mean_token_accuracy': 0.5992962449789048, 'epoch': 0.04}
+{'loss': 1.7766, 'grad_norm': 1.8447345088546878, 'learning_rate': 9.546498277841562e-06, 'num_tokens': 2604205.0, 'mean_token_accuracy': 0.6006314724683761, 'epoch': 0.05}
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 385, in <module>
+    main(model_args, data_args, training_args)
+  File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 369, in main
+    trainer.train(resume_from_checkpoint=checkpoint)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+    return super().training_step(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3845, in training_step
+    self.accelerator.backward(loss, **kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/accelerator.py", line 2726, in backward
+    self.deepspeed_engine_wrapped.backward(loss, sync_gradients=self.sync_gradients, **kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/utils/deepspeed.py", line 270, in backward
+    self.engine.backward(loss, **kwargs)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+    ret_val = func(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2267, in backward
+    self._do_optimizer_backward(loss, retain_graph)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2213, in _do_optimizer_backward
+    self.optimizer.backward(loss, retain_graph=retain_graph)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+    ret_val = func(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 2310, in backward
+    self.loss_scaler.backward(loss.float(), retain_graph=retain_graph)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/fp16/loss_scaler.py", line 65, in backward
+    scaled_loss.backward(retain_graph=retain_graph)
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/_tensor.py", line 647, in backward
+    torch.autograd.backward(
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/autograd/__init__.py", line 354, in backward
+    _engine_run_backward(
+  File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/autograd/graph.py", line 829, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 385, in <module>
+[rank0]:     main(model_args, data_args, training_args)
+[rank0]:   File "/home/users/u0001609/StreamingCheck/example/trainLLM.py", line 369, in main
+[rank0]:     trainer.train(resume_from_checkpoint=checkpoint)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2238, in train
+[rank0]:     return inner_training_loop(
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 2582, in _inner_training_loop
+[rank0]:     tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/trl/trainer/sft_trainer.py", line 904, in training_step
+[rank0]:     return super().training_step(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/transformers/trainer.py", line 3845, in training_step
+[rank0]:     self.accelerator.backward(loss, **kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/accelerator.py", line 2726, in backward
+[rank0]:     self.deepspeed_engine_wrapped.backward(loss, sync_gradients=self.sync_gradients, **kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/accelerate/utils/deepspeed.py", line 270, in backward
+[rank0]:     self.engine.backward(loss, **kwargs)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+[rank0]:     ret_val = func(*args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2267, in backward
+[rank0]:     self._do_optimizer_backward(loss, retain_graph)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/engine.py", line 2213, in _do_optimizer_backward
+[rank0]:     self.optimizer.backward(loss, retain_graph=retain_graph)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/utils/nvtx.py", line 20, in wrapped_fn
+[rank0]:     ret_val = func(*args, **kwargs)
+[rank0]:               ^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/zero/stage3.py", line 2310, in backward
+[rank0]:     self.loss_scaler.backward(loss.float(), retain_graph=retain_graph)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/deepspeed/runtime/fp16/loss_scaler.py", line 65, in backward
+[rank0]:     scaled_loss.backward(retain_graph=retain_graph)
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/_tensor.py", line 647, in backward
+[rank0]:     torch.autograd.backward(
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/autograd/__init__.py", line 354, in backward
+[rank0]:     _engine_run_backward(
+[rank0]:   File "/home/users/u0001609/miniconda3/envs/Tian/lib/python3.11/site-packages/torch/autograd/graph.py", line 829, in _engine_run_backward
+[rank0]:     return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: KeyboardInterrupt

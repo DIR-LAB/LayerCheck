@@ -1,0 +1,11 @@
+{"time":"2025-08-19T12:43:09.667865786+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-19T12:43:09.673614589+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250819_124309-n29r39hp/logs/debug-core.log"}
+{"time":"2025-08-19T12:43:09.799716093+09:00","level":"INFO","msg":"created new stream","id":"n29r39hp"}
+{"time":"2025-08-19T12:43:09.799763413+09:00","level":"INFO","msg":"stream: started","id":"n29r39hp"}
+{"time":"2025-08-19T12:43:09.799835913+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"n29r39hp"}
+{"time":"2025-08-19T12:43:09.799858203+09:00","level":"INFO","msg":"handler: started","stream_id":"n29r39hp"}
+{"time":"2025-08-19T12:43:09.799928092+09:00","level":"INFO","msg":"sender: started","stream_id":"n29r39hp"}
+{"time":"2025-08-19T12:43:10.137202177+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-19T12:50:06.485076203+09:00","level":"INFO","msg":"stream: closing","id":"n29r39hp"}
+{"time":"2025-08-19T12:50:06.485145162+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-19T12:50:06.489745224+09:00","level":"INFO","msg":"Stopped system monitor"}

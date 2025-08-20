@@ -1,0 +1,11 @@
+{"time":"2025-08-13T00:52:34.758584638+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-13T00:52:34.758756599+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250813_005234-s32wgsaj/logs/debug-core.log"}
+{"time":"2025-08-13T00:52:34.993810558+09:00","level":"INFO","msg":"created new stream","id":"s32wgsaj"}
+{"time":"2025-08-13T00:52:34.99423775+09:00","level":"INFO","msg":"stream: started","id":"s32wgsaj"}
+{"time":"2025-08-13T00:52:34.994797802+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"s32wgsaj"}
+{"time":"2025-08-13T00:52:34.995278503+09:00","level":"INFO","msg":"handler: started","stream_id":"s32wgsaj"}
+{"time":"2025-08-13T00:52:34.995684315+09:00","level":"INFO","msg":"sender: started","stream_id":"s32wgsaj"}
+{"time":"2025-08-13T00:52:35.60123677+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-13T00:53:19.724552268+09:00","level":"INFO","msg":"stream: closing","id":"s32wgsaj"}
+{"time":"2025-08-13T00:53:19.724636318+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-13T00:53:19.728829483+09:00","level":"INFO","msg":"Stopped system monitor"}

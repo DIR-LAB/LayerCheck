@@ -1,0 +1,15 @@
+  1%|▏                                      | 20/3373 [01:24<3:51:51,  4.15s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20
+{'loss': 1.7671, 'grad_norm': 1.7537976887037707, 'learning_rate': 9.97331752149422e-06, 'epoch': 0.0}
+{'loss': 1.6955, 'grad_norm': 1.6944396623942808, 'learning_rate': 9.943670323154463e-06, 'epoch': 0.01}
+save_model!!!
+layers: []
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/special_tokens_map.json
+[2025-08-18 06:38:24,094] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step20 is begin to save!
+[2025-08-18 06:38:24,104] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/checkpoint-20/global_step20/zero_pp_rank_0_mp_rank_00_model_states.pt
+  1%|▎                                      | 32/3373 [02:58<4:02:01,  4.35s/it]
+{'loss': 1.6879, 'grad_norm': 1.8223569704399172, 'learning_rate': 9.914023124814706e-06, 'epoch': 0.01}

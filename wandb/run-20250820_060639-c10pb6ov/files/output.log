@@ -1,0 +1,282 @@
+  2%|▉                                      | 81/3373 [05:32<3:41:08,  4.03s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81
+{'loss': 1.7671, 'grad_norm': 1.7537976887037707, 'learning_rate': 9.97331752149422e-06, 'epoch': 0.0}
+{'loss': 1.6955, 'grad_norm': 1.6944396623942808, 'learning_rate': 9.943670323154463e-06, 'epoch': 0.01}
+{'loss': 1.6879, 'grad_norm': 1.8223569704399172, 'learning_rate': 9.914023124814706e-06, 'epoch': 0.01}
+{'loss': 1.6922, 'grad_norm': 1.5703825917782475, 'learning_rate': 9.884375926474949e-06, 'epoch': 0.01}
+{'loss': 1.6953, 'grad_norm': 1.4467615047710671, 'learning_rate': 9.854728728135192e-06, 'epoch': 0.01}
+{'loss': 1.672, 'grad_norm': 1.5955608685244989, 'learning_rate': 9.825081529795435e-06, 'epoch': 0.02}
+{'loss': 1.6864, 'grad_norm': 1.6707624524459068, 'learning_rate': 9.795434331455679e-06, 'epoch': 0.02}
+{'loss': 1.6566, 'grad_norm': 1.4974588785276173, 'learning_rate': 9.765787133115922e-06, 'epoch': 0.02}
+flag: [29]
+save_layers: [29], step: 81
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/special_tokens_map.json
+[2025-08-20 06:12:17,498] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step81 is begin to save!
+[2025-08-20 06:12:17,506] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-81/global_step81/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [29]
+save_checkpoint time: 6.475836277008057
+flag: [28]
+  2%|▉                                      | 82/3373 [05:42<5:30:01,  6.02s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82
+save_layers: [28], step: 82
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/special_tokens_map.json
+[2025-08-20 06:12:27,233] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step82 is begin to save!
+[2025-08-20 06:12:27,241] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-82/global_step82/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [28]
+save_checkpoint time: 4.452181339263916
+  2%|▉                                      | 84/3373 [05:55<5:25:00,  5.93s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84
+flag: [27, 30]
+save_layers: [27, 30], step: 84
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/special_tokens_map.json
+[2025-08-20 06:12:40,880] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step84 is begin to save!
+[2025-08-20 06:12:40,889] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-84/global_step84/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [27, 30]
+save_checkpoint time: 7.272937297821045
+flag: [10, 11, 21, 23, 24, 25, 26]
+  3%|▉                                      | 85/3373 [06:06<6:52:29,  7.53s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85
+save_layers: [10, 11, 21, 23, 24, 25, 26], step: 85
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/special_tokens_map.json
+[2025-08-20 06:12:54,254] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step85 is begin to save!
+[2025-08-20 06:12:54,352] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-85/global_step85/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [10, 11, 21, 23, 24, 25, 26]
+save_checkpoint time: 11.912071704864502
+flag: [3, 4, 5, 6, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22]
+  3%|▉                                      | 86/3373 [06:22<9:10:19, 10.05s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86
+save_layers: [3, 4, 5, 6, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22], step: 86
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 2 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/special_tokens_map.json
+[2025-08-20 06:13:14,340] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step86 is begin to save!
+[2025-08-20 06:13:14,347] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-86/global_step86/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [3, 4, 5, 6, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22]
+save_checkpoint time: 21.312877655029297
+flag: [1, 2, 7, 8]
+  3%|▉                                     | 87/3373 [06:48<13:22:17, 14.65s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87
+save_layers: [1, 2, 7, 8], step: 87
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/special_tokens_map.json
+[2025-08-20 06:13:33,789] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step87 is begin to save!
+[2025-08-20 06:13:33,797] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-87/global_step87/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [1, 2, 7, 8]
+save_checkpoint time: 8.213309526443481
+  3%|█▏                                    | 100/3373 [07:48<3:47:08,  4.16s/it]
+{'loss': 1.6894, 'grad_norm': 1.5831889028395243, 'learning_rate': 9.736139934776163e-06, 'epoch': 0.03}
+{'loss': 1.6554, 'grad_norm': 1.422641991808353, 'learning_rate': 9.706492736436408e-06, 'epoch': 0.03}
+***** Running Evaluation *****
+  Num examples = 11993
+  Batch size = 4
+  3%|█▏                                    | 100/3373 [14:25<3:47:08,  4.16s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/config.json
+{'eval_loss': 1.6758977174758911, 'eval_runtime': 396.9044, 'eval_samples_per_second': 30.216, 'eval_steps_per_second': 0.945, 'epoch': 0.03}
+save_layers: [], step: 100
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/special_tokens_map.json
+[2025-08-20 06:21:27,152] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step100 is begin to save!
+[2025-08-20 06:21:27,160] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-100/global_step100/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: []
+save_checkpoint time: 41.970773220062256
+  3%|█▎                                    | 116/3373 [16:12<4:12:47,  4.66s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116
+{'loss': 1.6949, 'grad_norm': 1.7236249086286717, 'learning_rate': 9.676845538096652e-06, 'epoch': 0.03}
+flag: [0]
+save_layers: [0], step: 116
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/special_tokens_map.json
+[2025-08-20 06:22:55,786] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step116 is begin to save!
+[2025-08-20 06:22:55,794] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-116/global_step116/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [0]
+save_checkpoint time: 3.0600967407226562
+  4%|█▌                                    | 144/3373 [18:07<3:35:24,  4.00s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144
+{'loss': 1.6871, 'grad_norm': 1.6419953938238627, 'learning_rate': 9.647198339756893e-06, 'epoch': 0.04}
+{'loss': 1.6572, 'grad_norm': 1.646585360191981, 'learning_rate': 9.617551141417138e-06, 'epoch': 0.04}
+{'loss': 1.675, 'grad_norm': 1.8886792641786745, 'learning_rate': 9.58790394307738e-06, 'epoch': 0.04}
+flag: [29]
+save_layers: [29], step: 144
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/special_tokens_map.json
+[2025-08-20 06:24:52,328] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step144 is begin to save!
+[2025-08-20 06:24:52,336] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-144/global_step144/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [29]
+save_checkpoint time: 5.932345390319824
+  4%|█▋                                    | 147/3373 [18:25<4:23:17,  4.90s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147
+flag: [30]
+save_layers: [30], step: 147
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/special_tokens_map.json
+[2025-08-20 06:25:10,577] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step147 is begin to save!
+[2025-08-20 06:25:10,586] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-147/global_step147/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [30]
+save_checkpoint time: 6.003747463226318
+  4%|█▋                                    | 151/3373 [18:47<4:20:26,  4.85s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151
+{'loss': 1.644, 'grad_norm': 1.4314106190674234, 'learning_rate': 9.558256744737623e-06, 'epoch': 0.04}
+flag: [28]
+save_layers: [28], step: 151
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/special_tokens_map.json
+[2025-08-20 06:25:31,874] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step151 is begin to save!
+[2025-08-20 06:25:31,882] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-151/global_step151/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [28]
+save_checkpoint time: 4.389420032501221
+  5%|█▋                                    | 154/3373 [19:03<4:23:25,  4.91s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154
+flag: [4, 5]
+save_layers: [4, 5], step: 154
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/special_tokens_map.json
+[2025-08-20 06:25:48,562] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step154 is begin to save!
+[2025-08-20 06:25:48,571] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-154/global_step154/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [4, 5]
+save_checkpoint time: 5.382631063461304
+flag: [3, 6]
+  5%|█▋                                    | 155/3373 [19:13<5:36:35,  6.28s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155
+save_layers: [3, 6], step: 155
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/special_tokens_map.json
+[2025-08-20 06:25:58,275] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step155 is begin to save!
+[2025-08-20 06:25:58,284] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-155/global_step155/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [3, 6]
+save_checkpoint time: 5.714415073394775
+flag: [10, 24, 27]
+  5%|█▊                                    | 156/3373 [19:23<6:32:04,  7.31s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156
+save_layers: [10, 24, 27], step: 156
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/special_tokens_map.json
+[2025-08-20 06:26:08,064] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step156 is begin to save!
+[2025-08-20 06:26:08,073] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-156/global_step156/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [10, 24, 27]
+save_checkpoint time: 6.729723215103149
+flag: [23, 25, 26]
+  5%|█▊                                    | 157/3373 [19:33<7:27:14,  8.34s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157
+save_layers: [23, 25, 26], step: 157
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/special_tokens_map.json
+[2025-08-20 06:26:19,153] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step157 is begin to save!
+[2025-08-20 06:26:19,161] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-157/global_step157/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [23, 25, 26]
+save_checkpoint time: 6.721250534057617
+flag: [2, 11]
+  5%|█▊                                    | 158/3373 [19:44<8:05:13,  9.06s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158
+save_layers: [2, 11], step: 158
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/special_tokens_map.json
+[2025-08-20 06:26:28,945] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step158 is begin to save!
+[2025-08-20 06:26:28,954] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-158/global_step158/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [2, 11]
+save_checkpoint time: 5.06770920753479
+  5%|█▊                                    | 160/3373 [19:57<6:44:33,  7.55s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160
+flag: [1, 22]
+{'loss': 1.6646, 'grad_norm': 1.7665360800991412, 'learning_rate': 9.528609546397866e-06, 'epoch': 0.05}
+save_layers: [1, 22], step: 160
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/special_tokens_map.json
+[2025-08-20 06:26:42,071] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step160 is begin to save!
+[2025-08-20 06:26:42,080] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-160/global_step160/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [1, 22]
+save_checkpoint time: 5.125508546829224
+flag: [21]
+  5%|█▊                                    | 161/3373 [20:06<7:09:08,  8.02s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161
+save_layers: [21], step: 161
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/special_tokens_map.json
+[2025-08-20 06:26:50,920] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step161 is begin to save!
+[2025-08-20 06:26:51,005] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-161/global_step161/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [21]
+save_checkpoint time: 4.353442430496216
+flag: [7, 8, 9, 12, 14, 15, 20]
+  5%|█▊                                    | 162/3373 [20:15<7:13:44,  8.10s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162
+save_layers: [7, 8, 9, 12, 14, 15, 20], step: 162
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/special_tokens_map.json
+[2025-08-20 06:27:02,205] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step162 is begin to save!
+[2025-08-20 06:27:02,211] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-162/global_step162/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [7, 8, 9, 12, 14, 15, 20]
+save_checkpoint time: 11.023948192596436
+flag: [13, 16, 17, 18, 19]
+  5%|█▊                                    | 163/3373 [20:30<9:04:25, 10.18s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163
+save_layers: [13, 16, 17, 18, 19], step: 163
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/generation_config.json
+Model weights saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/model.safetensors
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/special_tokens_map.json
+[2025-08-20 06:27:16,077] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step163 is begin to save!
+[2025-08-20 06:27:16,086] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test1/checkpoint-163/global_step163/zero_pp_rank_0_mp_rank_00_model_states.pt
+save_optimzier_state: [13, 16, 17, 18, 19]
+save_checkpoint time: 8.684033870697021
+  5%|█▉                                    | 171/3373 [21:10<4:03:59,  4.57s/it]
+{'loss': 1.6584, 'grad_norm': 1.6746076388101763, 'learning_rate': 9.49896234805811e-06, 'epoch': 0.05}

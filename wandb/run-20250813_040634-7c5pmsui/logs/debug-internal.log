@@ -1,0 +1,12 @@
+{"time":"2025-08-13T04:06:34.863581952+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-13T04:06:34.864044382+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250813_040634-7c5pmsui/logs/debug-core.log"}
+{"time":"2025-08-13T04:06:34.98652439+09:00","level":"INFO","msg":"created new stream","id":"7c5pmsui"}
+{"time":"2025-08-13T04:06:34.98658189+09:00","level":"INFO","msg":"stream: started","id":"7c5pmsui"}
+{"time":"2025-08-13T04:06:34.98661578+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"7c5pmsui"}
+{"time":"2025-08-13T04:06:34.98662116+09:00","level":"INFO","msg":"sender: started","stream_id":"7c5pmsui"}
+{"time":"2025-08-13T04:06:34.98665604+09:00","level":"INFO","msg":"handler: started","stream_id":"7c5pmsui"}
+{"time":"2025-08-13T04:06:35.302162649+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-13T04:10:16.245900115+09:00","level":"INFO","msg":"stream: closing","id":"7c5pmsui"}
+{"time":"2025-08-13T04:10:16.245982705+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-13T04:10:16.247410428+09:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-08-13T04:10:17.455220703+09:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}

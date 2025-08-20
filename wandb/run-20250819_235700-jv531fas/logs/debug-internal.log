@@ -1,0 +1,16 @@
+{"time":"2025-08-19T23:57:00.048154479+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-19T23:57:00.048338669+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250819_235700-jv531fas/logs/debug-core.log"}
+{"time":"2025-08-19T23:57:00.169329161+09:00","level":"INFO","msg":"created new stream","id":"jv531fas"}
+{"time":"2025-08-19T23:57:00.169414931+09:00","level":"INFO","msg":"stream: started","id":"jv531fas"}
+{"time":"2025-08-19T23:57:00.169483351+09:00","level":"INFO","msg":"handler: started","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:00.169505811+09:00","level":"INFO","msg":"sender: started","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:00.169469611+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:00.578902178+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-19T23:57:05.959869028+09:00","level":"INFO","msg":"stream: closing","id":"jv531fas"}
+{"time":"2025-08-19T23:57:05.960045478+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-19T23:57:05.96135015+09:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-08-19T23:57:06.792068406+09:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-08-19T23:57:07.037515604+09:00","level":"INFO","msg":"handler: closed","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:07.037584794+09:00","level":"INFO","msg":"writer: Close: closed","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:07.037677334+09:00","level":"INFO","msg":"sender: closed","stream_id":"jv531fas"}
+{"time":"2025-08-19T23:57:07.038460885+09:00","level":"INFO","msg":"stream: closed","id":"jv531fas"}

@@ -1,0 +1,16 @@
+{"time":"2025-08-18T23:07:31.808623842+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-18T23:07:31.808816313+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250818_230731-z9ih874r/logs/debug-core.log"}
+{"time":"2025-08-18T23:07:31.96314884+09:00","level":"INFO","msg":"created new stream","id":"z9ih874r"}
+{"time":"2025-08-18T23:07:31.963958403+09:00","level":"INFO","msg":"stream: started","id":"z9ih874r"}
+{"time":"2025-08-18T23:07:31.964108784+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:07:31.964837757+09:00","level":"INFO","msg":"handler: started","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:07:31.965119428+09:00","level":"INFO","msg":"sender: started","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:07:32.5007687+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-18T23:14:25.26960562+09:00","level":"INFO","msg":"stream: closing","id":"z9ih874r"}
+{"time":"2025-08-18T23:14:25.270142342+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-18T23:14:25.271695018+09:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-08-18T23:14:26.136347987+09:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-08-18T23:14:26.383005333+09:00","level":"INFO","msg":"handler: closed","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:14:26.383026813+09:00","level":"INFO","msg":"writer: Close: closed","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:14:26.383060423+09:00","level":"INFO","msg":"sender: closed","stream_id":"z9ih874r"}
+{"time":"2025-08-18T23:14:26.383374084+09:00","level":"INFO","msg":"stream: closed","id":"z9ih874r"}

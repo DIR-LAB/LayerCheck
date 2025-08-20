@@ -1,0 +1,8 @@
+{"time":"2025-08-15T06:16:34.389712794+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-15T06:16:34.389957793+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250815_061634-wgjhayad/logs/debug-core.log"}
+{"time":"2025-08-15T06:16:34.503462922+09:00","level":"INFO","msg":"created new stream","id":"wgjhayad"}
+{"time":"2025-08-15T06:16:34.503552391+09:00","level":"INFO","msg":"stream: started","id":"wgjhayad"}
+{"time":"2025-08-15T06:16:34.503638361+09:00","level":"INFO","msg":"handler: started","stream_id":"wgjhayad"}
+{"time":"2025-08-15T06:16:34.503625981+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"wgjhayad"}
+{"time":"2025-08-15T06:16:34.503713621+09:00","level":"INFO","msg":"sender: started","stream_id":"wgjhayad"}
+{"time":"2025-08-15T06:16:34.82470216+09:00","level":"INFO","msg":"Starting system monitor"}

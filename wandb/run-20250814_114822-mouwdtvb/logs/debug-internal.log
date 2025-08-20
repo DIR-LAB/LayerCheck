@@ -1,0 +1,16 @@
+{"time":"2025-08-14T11:48:22.305734269+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-14T11:48:22.305945678+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250814_114822-mouwdtvb/logs/debug-core.log"}
+{"time":"2025-08-14T11:48:22.422567552+09:00","level":"INFO","msg":"created new stream","id":"mouwdtvb"}
+{"time":"2025-08-14T11:48:22.422725501+09:00","level":"INFO","msg":"stream: started","id":"mouwdtvb"}
+{"time":"2025-08-14T11:48:22.422753091+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T11:48:22.42279819+09:00","level":"INFO","msg":"handler: started","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T11:48:22.42278498+09:00","level":"INFO","msg":"sender: started","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T11:48:22.762629169+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-14T12:03:49.263899426+09:00","level":"INFO","msg":"stream: closing","id":"mouwdtvb"}
+{"time":"2025-08-14T12:03:49.263996406+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-14T12:03:49.265658055+09:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2025-08-14T12:03:50.508116609+09:00","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2025-08-14T12:03:50.725663653+09:00","level":"INFO","msg":"handler: closed","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T12:03:50.725746313+09:00","level":"INFO","msg":"sender: closed","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T12:03:50.725735553+09:00","level":"INFO","msg":"writer: Close: closed","stream_id":"mouwdtvb"}
+{"time":"2025-08-14T12:03:50.729925621+09:00","level":"INFO","msg":"stream: closed","id":"mouwdtvb"}

@@ -1,0 +1,11 @@
+{"time":"2025-08-15T02:31:32.859116351+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-15T02:31:32.859346801+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250815_023132-po93te19/logs/debug-core.log"}
+{"time":"2025-08-15T02:31:32.973569635+09:00","level":"INFO","msg":"created new stream","id":"po93te19"}
+{"time":"2025-08-15T02:31:32.973663085+09:00","level":"INFO","msg":"stream: started","id":"po93te19"}
+{"time":"2025-08-15T02:31:32.973686085+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"po93te19"}
+{"time":"2025-08-15T02:31:32.973719125+09:00","level":"INFO","msg":"handler: started","stream_id":"po93te19"}
+{"time":"2025-08-15T02:31:32.973763205+09:00","level":"INFO","msg":"sender: started","stream_id":"po93te19"}
+{"time":"2025-08-15T02:31:33.304011226+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-15T02:40:28.595342179+09:00","level":"INFO","msg":"stream: closing","id":"po93te19"}
+{"time":"2025-08-15T02:40:28.595414139+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-15T02:40:28.596315428+09:00","level":"INFO","msg":"Stopped system monitor"}

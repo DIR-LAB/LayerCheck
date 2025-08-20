@@ -1,0 +1,56 @@
+  1%|▏                                      | 20/3373 [01:19<3:39:41,  3.93s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+{'loss': 1.7675, 'grad_norm': 1.8311224891988835, 'learning_rate': 9.97331752149422e-06, 'epoch': 0.0}
+{'loss': 1.6959, 'grad_norm': 1.667240279526269, 'learning_rate': 9.943670323154463e-06, 'epoch': 0.01}
+[StreamingCheck] _save_checkpoint → layers=[] output_dir=/lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/special_tokens_map.json
+[2025-08-15 06:18:15,982] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step20 is begin to save!
+[2025-08-15 06:18:15,989] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/global_step20/zero_pp_rank_0_mp_rank_00_model_states.pt
+  1%|▍                                      | 40/3373 [03:23<3:36:48,  3.90s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+{'loss': 1.6883, 'grad_norm': 1.8152737762386788, 'learning_rate': 9.914023124814706e-06, 'epoch': 0.01}
+{'loss': 1.6918, 'grad_norm': 1.53080042594658, 'learning_rate': 9.884375926474949e-06, 'epoch': 0.01}
+[StreamingCheck] _save_checkpoint → layers=[] output_dir=/lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/special_tokens_map.json
+[2025-08-15 06:20:23,831] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step40 is begin to save!
+[2025-08-15 06:20:23,841] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/global_step40/zero_pp_rank_0_mp_rank_00_model_states.pt
+  2%|▋                                      | 60/3373 [05:30<3:36:09,  3.91s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+{'loss': 1.6951, 'grad_norm': 1.433476291413868, 'learning_rate': 9.854728728135192e-06, 'epoch': 0.01}
+{'loss': 1.6725, 'grad_norm': 1.5606014369869856, 'learning_rate': 9.825081529795435e-06, 'epoch': 0.02}
+[StreamingCheck] _save_checkpoint → layers=[] output_dir=/lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/special_tokens_map.json
+[2025-08-15 06:22:30,460] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step60 is begin to save!
+[2025-08-15 06:22:30,468] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/global_step60/zero_pp_rank_0_mp_rank_00_model_states.pt
+  2%|▉                                      | 80/3373 [07:37<3:34:37,  3.91s/it]Saving model checkpoint to /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+{'loss': 1.6865, 'grad_norm': 1.6775760634788954, 'learning_rate': 9.795434331455679e-06, 'epoch': 0.02}
+{'loss': 1.6564, 'grad_norm': 1.470478330844319, 'learning_rate': 9.765787133115922e-06, 'epoch': 0.02}
+[StreamingCheck] _save_checkpoint → layers=[] output_dir=/lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/config.json
+Configuration saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/generation_config.json
+The model is bigger than the maximum size per checkpoint (5GB) and is going to be split in 4 checkpoint shards. You can find where each parameters has been saved in the index located at /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/model.safetensors.index.json.
+chat template saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/chat_template.jinja
+tokenizer config file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/tokenizer_config.json
+Special tokens file saved in /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/special_tokens_map.json
+[2025-08-15 06:24:37,461] [INFO] [logging.py:107:log_dist] [Rank 0] [Torch] Checkpoint global_step80 is begin to save!
+[2025-08-15 06:24:37,470] [INFO] [logging.py:107:log_dist] [Rank 0] Saving model checkpoint: /lvs0/rccs-hpbdrt/minqiu/Wrap/Qwen2.5-7B-test/global_step80/zero_pp_rank_0_mp_rank_00_model_states.pt
+  3%|█▏                                    | 100/3373 [09:42<3:33:21,  3.91s/it]
+{'loss': 1.6893, 'grad_norm': 1.6058623563379588, 'learning_rate': 9.736139934776163e-06, 'epoch': 0.03}
+{'loss': 1.6554, 'grad_norm': 1.404211803537087, 'learning_rate': 9.706492736436408e-06, 'epoch': 0.03}
+***** Running Evaluation *****
+  Num examples = 11993
+  Batch size = 4
+
+ 27%|███████████▎                             | 103/375 [01:38<04:22,  1.04it/s]

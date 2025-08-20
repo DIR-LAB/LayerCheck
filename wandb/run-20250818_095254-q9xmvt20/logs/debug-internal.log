@@ -1,0 +1,11 @@
+{"time":"2025-08-18T09:52:54.116376341+09:00","level":"INFO","msg":"using version","core version":"0.19.1"}
+{"time":"2025-08-18T09:52:54.119505852+09:00","level":"INFO","msg":"created symlink","path":"/hs/work0/home/users/u0001609/StreamingCheck/wandb/run-20250818_095254-q9xmvt20/logs/debug-core.log"}
+{"time":"2025-08-18T09:52:54.252629351+09:00","level":"INFO","msg":"created new stream","id":"q9xmvt20"}
+{"time":"2025-08-18T09:52:54.252740461+09:00","level":"INFO","msg":"stream: started","id":"q9xmvt20"}
+{"time":"2025-08-18T09:52:54.252782821+09:00","level":"INFO","msg":"writer: Do: started","stream_id":"q9xmvt20"}
+{"time":"2025-08-18T09:52:54.252841081+09:00","level":"INFO","msg":"handler: started","stream_id":"q9xmvt20"}
+{"time":"2025-08-18T09:52:54.252862811+09:00","level":"INFO","msg":"sender: started","stream_id":"q9xmvt20"}
+{"time":"2025-08-18T09:52:54.616241477+09:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2025-08-18T10:12:10.449573939+09:00","level":"INFO","msg":"stream: closing","id":"q9xmvt20"}
+{"time":"2025-08-18T10:12:10.450094381+09:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2025-08-18T10:12:10.453379816+09:00","level":"INFO","msg":"Stopped system monitor"}
