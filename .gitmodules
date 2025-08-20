@@ -1,7 +1,4 @@
 [submodule "LLMTailor"]
 	path = LLMTailor
 	url = https://github.com/SunMinqiu/LLMTailor.git
-[submodule "external/llmtailor"]
-	path = external/llmtailor
-	url = https://github.com/SunMinqiu/LLMTailor.git
-	branch = feat/tailor
+	branch = main
