@@ -1,0 +1,3 @@
+[submodule "LLMTailor"]
+	path = LLMTailor
+	url = https://github.com/SunMinqiu/LLMTailor.git
