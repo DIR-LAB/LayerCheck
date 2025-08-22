@@ -54,6 +54,12 @@ pip install -r requirements.txt
 
 ## Usage
 
+**Attention:** Before using it, please comment this line in the deepspeed.py. You can find this line in path-to-your-python/site-packages/transformers/integrations/deepspeed.py
+
+```python
+trainer.optimizer = None  # important for when deepspeed_init is used as re-init
+```
+
 An example with Training with StreamCheck (HuggingFace + DeepSpeed):
 
 ```bash
