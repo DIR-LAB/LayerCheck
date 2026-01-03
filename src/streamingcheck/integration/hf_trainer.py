@@ -1,51 +1,25 @@
 # streamingcheck/integration/hf_trainer.py
 from __future__ import annotations
-from typing import Optional, List
-from dataclasses import asdict
-# from streamingcheck.integration.hf_callbacks import MyTrainerState
-import os, json, time, contextlib, logging
+import inspect
+import logging
+import os
+import subprocess
+import time
 import warnings
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Optional, List
+
 import torch
 import torch.distributed as dist
-from torch.utils.data import DataLoader
-from torch.nn import DataParallel
-from torch.nn.parallel import DistributedDataParallel as DDP
-from torch.optim import AdamW
-from torch.optim.lr_scheduler import LambdaLR
-from torch.utils.data import Dataset, DataLoader
-from torch.utils.data.distributed import DistributedSampler
-from torch.nn.utils.rnn import pad_sequence
-from torch.nn.utils.clip_grad import clip_grad_norm_
-from torch.utils.data.distributed import DistributedSampler
 from packaging import version
 from transformers import Trainer
-from transformers.trainer import is_sagemaker_mp_enabled, remove_dummy_checkpoint
-from contextlib import contextmanager
+from transformers.trainer import is_sagemaker_mp_enabled, remove_dummy_checkpoint, _is_peft_model
+from transformers.trainer_callback import TrainerState as HFTrainerState
+from transformers.trainer_pt_utils import reissue_pt_warnings
 from transformers.utils import is_torch_xla_available, SAFE_WEIGHTS_NAME, WEIGHTS_NAME
-from transformers.trainer import _is_peft_model
 from accelerate.utils import DeepSpeedSchedulerWrapper
-from transformers.trainer_pt_utils import (
-    DistributedTensorGatherer,
-    EvalLoopContainer,
-    IterableDatasetShard,
-    LabelSmoother,
-    LayerWiseDummyOptimizer,
-    LengthGroupedSampler,
-    SequentialDistributedSampler,
-    distributed_broadcast_scalars,
-    distributed_concat,
-    find_batch_size,
-    get_model_param_count,
-    get_module_class_from_name,
-    get_parameter_names,
-    nested_concat,
-    nested_detach,
-    nested_numpify,
-    nested_xla_mesh_reduce,
-    reissue_pt_warnings,
-    remove_dummy_checkpoint,
-    set_rng_state_for_device,
-)
 
 logger = logging.getLogger(__name__)
 
@@ -58,8 +32,88 @@ OPTIMIZER_NAME_BIN = "optimizer.bin"
 SCHEDULER_NAME = "scheduler.pt"
 FSDP_MODEL_NAME = "pytorch_model_fsdp"
 
-from dataclasses import dataclass, asdict, field
-from transformers.trainer_callback import TrainerState as HFTrainerState
+def _same_filesystem(path_a: str, path_b: str) -> bool:
+    try:
+        return os.stat(path_a).st_dev == os.stat(Path(path_b).parent).st_dev
+    except FileNotFoundError:
+        # if the parent directory is not created, use the parent of the parent
+        parent = Path(path_b).parent
+        while not parent.exists() and parent != parent.parent:
+            parent = parent.parent
+        return os.stat(path_a).st_dev == os.stat(parent).st_dev
+
+def _atomic_dir_copy_or_move(src: str, dst: str):
+    os.makedirs(dst, exist_ok=True)  # 确保目标目录存在
+
+    # 同盘：用 cp -a --reflink=auto（支持覆盖）
+    if _same_filesystem(src, dst):
+        subprocess.run(
+            ["cp", "-a", "--reflink=auto", f"{src}/.", dst],
+            check=True
+        )
+    else:
+        # 跨盘：用 rsync，但不加 --delete，避免删已有文件
+        subprocess.run(
+            ["rsync", "-a", f"{src}/", dst],
+            check=True
+        )
+
+def _background_ship_and_cleanup(src: str, dst: str, cleanup_src: bool = True):
+    """
+    把 src/ 的“内容”同步到 dst/（不套 src 目录，不删除 dst 里的其它文件）。
+    使用 rsync --remove-source-files 实现“传一个删一个”，最后清理 src 中的空目录。
+    """
+    # 基本健壮性校验：避免把目录同步到自己或其子目录中
+    src_real = os.path.realpath(src)
+    dst_real = os.path.realpath(dst)
+    if src_real == dst_real or dst_real.startswith(src_real.rstrip(os.sep) + os.sep):
+        print(f"[ship][ERROR] invalid src/dst: src='{src_real}' dst='{dst_real}'")
+        return
+
+    os.makedirs(dst, exist_ok=True)
+
+    try:
+        # -a: 保留权限/时间戳/符号链接等；--remove-source-files: 每个文件成功后删除源文件
+        # 注意：不使用 --delete，保持“不会删 dst 里其它文件”的语义
+        subprocess.run(
+            [
+                "rsync", "-a",
+                "--remove-source-files",
+                # 可选：网络/慢盘环境下更稳妥的临时文件策略
+                # "--partial", "--partial-dir=.rsync-partial",
+                src.rstrip("/") + "/",
+                dst.rstrip("/") + "/",
+            ],
+            check=True
+        )
+    except subprocess.CalledProcessError as e:
+        print(f"[ship][ERROR] rsync exit code {e.returncode}: {e}")
+        return
+    except Exception as e:
+        print(f"[ship][ERROR] {e}")
+        return
+
+    if cleanup_src:
+        # 把 src 里已经变成空的目录删掉；不会影响 dst
+        try:
+            # 自底向上删除空目录
+            for root, dirs, files in os.walk(src, topdown=False):
+                # 若该层没有文件且所有子目录都为空（已被删），就删掉该目录
+                if not files and not os.listdir(root):
+                    try:
+                        os.rmdir(root)
+                    except OSError:
+                        # 目录非空或权限问题，忽略
+                        pass
+            # 若整个 src 已被清空，则移除顶层空目录（可选）
+            if os.path.isdir(src) and not os.listdir(src):
+                try:
+                    os.rmdir(src)
+                except OSError:
+                    pass
+        except Exception as e:
+            print(f"[ship][CLEANUP][WARN] {e}")
+
 
 @dataclass
 class MyTrainerState(HFTrainerState):
@@ -70,17 +124,18 @@ class MyTrainerState(HFTrainerState):
 class StreamingTrainer(Trainer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        base = asdict(self.state)            # 取原 HF TrainerState 字段
-        self.state = MyTrainerState(**base)  # 替换为你自己的 state
+        base = asdict(self.state)            # get the original HF TrainerState fields
+        self.state = MyTrainerState(**base)  # replace with your own state
 
     def save_model(self, output_dir: Optional[str] = None, _internal_call: bool = False):
         """
         Will save the model, so you can reload it using `from_pretrained()`.
         Will only save from the main process.
         """
+        start_time = time.time()
         @contextmanager
         def _gather_param(param):
-            # 模块级 deepspeed (与你给的保持一致)
+            # module level deepspeed (keep the original behavior)
             with deepspeed.zero.GatheredParameters([param]):
                 if dist.get_rank() == 0:
                     yield param.detach().cpu()
@@ -113,14 +168,13 @@ class StreamingTrainer(Trainer):
         elif self.is_deepspeed_enabled:
             try:
                 save_layers = getattr(self.control, "should_save_layers", None)
-                print(f"save_layers: {save_layers}, step: {self.state.global_step}")
                 engine = self.deepspeed  # DeepSpeedEngine
                 # setattr(engine, "should_save_layers", save_layers)
 
                 if save_layers:
                     full_sd = self.accelerator.get_state_dict(engine)
                     if full_sd:
-                        # 固定键（LLaMA 权重名）
+                        # fixed keys (LLaMA weight names)
                         fixed_keys = [
                             "model.norm.weight",          # final norm
                             "lm_head.weight",             # lm_head
@@ -129,10 +183,10 @@ class StreamingTrainer(Trainer):
 
                         n_layers = getattr(getattr(self.model, "config", None), "num_hidden_layers", None)
                         if n_layers is None:
-                            # 若拿不到就走和你原版一致的行为（不抛错，直接仅按 save_layers 过滤层模块）
+                            # if not get, go with the original behavior (no error, just filter layers by save_layers)
                             pass
 
-                        # 统一把传进来的层号转成字符串做前缀匹配
+                        # unify the layer numbers passed in to string for prefix matching
                         idx_list = [str(i-1) for i in save_layers]
 
                         real_keys = []
@@ -142,26 +196,29 @@ class StreamingTrainer(Trainer):
                             real_keys.append(fixed_keys[1])  # lm_head
                         if n_layers is not None and str(n_layers + 1) in idx_list:
                             real_keys.append(fixed_keys[2])  # embed
+                        
+                        # if n_layers is not None and str(n_layers) in idx_list:
+                        #     real_keys.append(fixed_keys[2])  # embed
 
-                        # 组子 state_dict（层前缀 + 固定键）
+                        # group sub state_dict (layer prefix + fixed keys)
                         sub_sd = {
                             k: v
                             for k, v in full_sd.items()
                             if (k in real_keys) or any(k.startswith(f"model.layers.{i}.") for i in idx_list)
                         }
 
-                        # 保存子集
+                        # save sub set
                         self._save(output_dir, state_dict=sub_sd)
 
                 else:
-                    # 全量保存（DeepSpeed gather 全量 fp32 权重）
+                    # save full (DeepSpeed gather full fp32 weights)
                     state_dict = self.accelerator.get_state_dict(engine)
                     if self.args.should_save:
                         self._save(output_dir, state_dict=state_dict)
 
             except ValueError:
-                # 保持你给的异常分支
-                self.args.logging_strategy = self.args.logging_strategy  # no-op 防静态检查
+                # keep the original exception branch
+                self.args.logging_strategy = self.args.logging_strategy  # no-op for static check
                 self.args.save_strategy = self.args.save_strategy        # no-op
                 self.args.evaluation_strategy = self.args.evaluation_strategy  # no-op
 
@@ -173,11 +230,14 @@ class StreamingTrainer(Trainer):
         elif self.args.should_save:
             self._save(output_dir)
 
-        # Push to Hub 与原版一致
+        # Push to Hub with the original behavior
         if self.args.push_to_hub and not _internal_call:
             self.push_to_hub(commit_message="Model save", revision=self.args.hub_revision)
+        end_time = time.time()
+        print(f"save_model time: {end_time - start_time} seconds")
 
     def _save_optimizer_and_scheduler(self, output_dir):
+        start_time = time.time()
         if is_torch_xla_available():
             xm.rendezvous("saving_optimizer_states")
             if self.is_fsdp_xla_v1_enabled:
@@ -197,7 +257,6 @@ class StreamingTrainer(Trainer):
             with warnings.catch_warnings(record=True) as caught_warnings:
                 xm.save(self.lr_scheduler.state_dict(), os.path.join(output_dir, SCHEDULER_NAME))
                 reissue_pt_warnings(caught_warnings)
-
         elif is_sagemaker_mp_enabled():
             opt_state_dict = self.optimizer.local_state_dict(gather_if_shard=False)
             smp.barrier()
@@ -210,9 +269,7 @@ class StreamingTrainer(Trainer):
                 )
 
         elif self.is_deepspeed_enabled:
-            import inspect
-
-            # 用每个 rank 各自的决定，不做分发
+            # use each rank's decision, no distribution
             save_layers = list(getattr(self.control, "should_save_layers", []))
             setattr(self.model_wrapped, "should_save_layers", save_layers)
 
@@ -222,13 +279,11 @@ class StreamingTrainer(Trainer):
             accept_exclude_frozen_parameters = "exclude_frozen_parameters" in set(
                 inspect.signature(self.model_wrapped.save_checkpoint).parameters.keys()
             )
+
             if accept_exclude_frozen_parameters and _is_peft_model(self.model):
                 self.model_wrapped.save_checkpoint(output_dir, exclude_frozen_parameters=True, tag=tag)
             else:
                 self.model_wrapped.save_checkpoint(output_dir, tag=tag)
-
-            # 可选：清空，避免下次误用
-            # setattr(self.model_wrapped, "should_save_layers", [])
 
         elif self.is_fsdp_enabled:
             save_fsdp_model(
@@ -241,7 +296,7 @@ class StreamingTrainer(Trainer):
         elif self.args.should_save:
             torch.save(self.optimizer.state_dict(), os.path.join(output_dir, OPTIMIZER_NAME))
 
-        # 保存 scheduler
+        # save scheduler
         is_deepspeed_custom_scheduler = self.is_deepspeed_enabled and not isinstance(
             self.lr_scheduler, DeepSpeedSchedulerWrapper
         )
@@ -253,3 +308,5 @@ class StreamingTrainer(Trainer):
             with warnings.catch_warnings(record=True) as caught_warnings:
                 torch.save(self.lr_scheduler.state_dict(), os.path.join(output_dir, SCHEDULER_NAME))
             reissue_pt_warnings(caught_warnings)
+        end_time = time.time()
+        print(f"save_optimizer_and_scheduler time: {end_time - start_time} seconds")
