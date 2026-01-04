@@ -72,15 +72,15 @@ class AdamX(Optimizer):
         # 状态缓冲（对应你代码里的全局 max_layer / layer / flag）
         # 根据 weight_tie 动态设置数组大小
         if self.weight_tie:
-            # 有 weight_tie: 使用 +3 和 +2
-            self._layer = [0.0 for _ in range(self.layer_num * 2 + 3)]
-            self._max_delta = [0.0 for _ in range(self.layer_num + 3)]
-            num_layers_to_track = self.layer_num + 3
-        else:
-            # 没有 weight_tie: 使用 +2 和 +1
+            # 有 weight_tie: 使用 +2 和 +1
             self._layer = [0.0 for _ in range(self.layer_num * 2 + 2)]
             self._max_delta = [0.0 for _ in range(self.layer_num + 2)]
             num_layers_to_track = self.layer_num + 2
+        else:
+            # 没有 weight_tie: 使用 +3 和 +2
+            self._layer = [0.0 for _ in range(self.layer_num * 2 + 3)]
+            self._max_delta = [0.0 for _ in range(self.layer_num + 3)]
+            num_layers_to_track = self.layer_num + 3            
 
         self._ensured = set()
         self._last_step_hint = 0  # 最后见到的 step，用于 flag 记录
@@ -369,7 +369,7 @@ class AdamX(Optimizer):
 
                 # 写层槽（保持你原逻辑）
                 pgid = group.get("param_group_id", None)
-                max_pgid = self.layer_num * 2 + 2 if self.weight_tie else self.layer_num * 2 + 1
+                max_pgid = self.layer_num * 2 + 1 if self.weight_tie else self.layer_num * 2 + 2
                 if isinstance(pgid, int) and 0 <= pgid <= max_pgid:
                     self._layer[pgid] = float(group_delta_max.item())
                 else:
@@ -384,12 +384,12 @@ class AdamX(Optimizer):
                 self._max_delta[self.layer_num + 1] += self._layer[self.layer_num + 1]
 
                 if self.weight_tie:
-                    # 有 weight_tie: 需要处理额外的槽位
+                    # 有 weight_tie
+                    right = self._layer[self.layer_num + 2 : self.layer_num * 2 + 2]
+                else:
+                    # 没有 weight_tie: 需要处理额外的槽位
                     self._max_delta[self.layer_num + 2] += self._layer[self.layer_num + 2]
                     right = self._layer[self.layer_num + 3 : self.layer_num * 2 + 3]
-                else:
-                    # 没有 weight_tie
-                    right = self._layer[self.layer_num + 2 : self.layer_num * 2 + 2]
 
                 left = self._layer[1 : self.layer_num + 1]
                 for i in range(self.layer_num):
