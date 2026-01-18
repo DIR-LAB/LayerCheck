@@ -87,6 +87,7 @@ def _snapshot_no_deepcopy(obj, _memo=None):
 def _ensure_async_saver(self, max_inflight=2):
     if not hasattr(self, "_async_q"):
         self._async_q = queue.Queue(maxsize=max_inflight)
+        self._async_closed = False
         def _loop():
             while True:
                 item = self._async_q.get()
@@ -100,19 +101,29 @@ def _ensure_async_saver(self, max_inflight=2):
                     print(f"[async-save][ERROR] {e}")
                 finally:
                     self._async_q.task_done()
-        self._async_bg = threading.Thread(target=_loop, daemon=True)
+        self._async_bg = threading.Thread(target=_loop, daemon=False)  # 改为 non-daemon
         self._async_bg.start()
 
 def _async_save(self, payload, path):
     _ensure_async_saver(self)
-    self._async_q.put((payload, path))
+    if getattr(self, "_async_closed", False):
+        # 如果已经关闭，直接同步保存
+        try:
+            self.checkpoint_engine.save(payload, path)
+        except Exception as e:
+            print(f"[async-save-fallback][ERROR] {e}")
+    else:
+        self._async_q.put((payload, path))
 
 def _async_flush(self, close=False):
-    if hasattr(self, "_async_q"):
+    if hasattr(self, "_async_q") and not getattr(self, "_async_closed", False):
         self._async_q.join()
         if close:
+            self._async_closed = True
             self._async_q.put(None)
-            self._async_bg.join()
+            self._async_bg.join(timeout=30)  # 最多等待 30 秒
+            if self._async_bg.is_alive():
+                print("[async-save][WARN] Background save thread did not finish in time")
 
 
 # --------- 你的保存函数（只复制张量，避免深拷贝元数据） ----------
@@ -135,13 +146,39 @@ def patched__save_zero_checkpoint(self, save_path, tag):
         num_param_groups = len(full_optim_sd['optimizer_state_dict']["param_groups"])
         bias = num_param_groups // 2
 
-        # weight_tying = False（与你原逻辑一致）
-        fixed_keys = [0, bias, bias+1]
-        half_layers = [i + bias + 1 for i in real_layers if i not in fixed_keys]
-        # fixed_keys = [0, bias]
-        # half_layers = [i + bias for i in real_layers if i not in fixed_keys]
+        # 尝试多个来源读取 model_ties_embeddings
+        model_ties_embeddings = getattr(self, "model_ties_embeddings", None)
+        if model_ties_embeddings is None:
+            # 尝试从 optimizer 的属性读取（可能需要 unwrap DeepSpeed 包装的 optimizer）
+            opt = self.optimizer
+            while opt is not None:
+                if hasattr(opt, "model_ties_embeddings"):
+                    model_ties_embeddings = opt.model_ties_embeddings
+                    break
+                # DeepSpeed wraps optimizer, try to get the inner optimizer
+                opt = getattr(opt, "optimizer", None)
+        if model_ties_embeddings is None:
+            # 尝试从 model.config 读取 tie_word_embeddings
+            if hasattr(self, "module") and hasattr(self.module, "config"):
+                model_ties_embeddings = getattr(self.module.config, "tie_word_embeddings", False)
+            elif hasattr(self, "model") and hasattr(self.model, "config"):
+                model_ties_embeddings = getattr(self.model.config, "tie_word_embeddings", False)
+            else:
+                model_ties_embeddings = False
+        print(f"[ds_patch] model_ties_embeddings resolved to: {model_ties_embeddings}")
+        if model_ties_embeddings:
+            # weight_tying = True: embedding 和 lm_head 共享权重
+            print("model_ties_embeddings = True")
+            fixed_keys = [0, bias]
+            half_layers = [i + bias for i in real_layers if i not in fixed_keys]
+        else:
+            # weight_tying = False: embedding 和 lm_head 不共享权重
+            print("model_ties_embeddings = False")
+            fixed_keys = [0, bias, bias+1]
+            half_layers = [i + bias + 1 for i in real_layers if i not in fixed_keys]
 
         idx_list = real_layers + half_layers
+        print(f"idx_list: {idx_list}")
         idx_set  = set(idx_list)
 
         state_dict   = full_optim_sd['optimizer_state_dict']["state"]
@@ -192,5 +229,6 @@ def apply_deepspeed_patch():
     import deepspeed
     from deepspeed.runtime.engine import DeepSpeedEngine
     DeepSpeedEngine._save_zero_checkpoint = patched__save_zero_checkpoint
+    DeepSpeedEngine._async_flush = _async_flush  # 暴露 flush 方法
     # 可选：也可以 patch save_checkpoint，让 should_save_layers 传递更靠前
     return True

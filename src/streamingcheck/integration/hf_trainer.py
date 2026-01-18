@@ -123,9 +123,31 @@ class MyTrainerState(HFTrainerState):
 
 class StreamingTrainer(Trainer):
     def __init__(self, *args, **kwargs):
+        # 【重要】在调用 super().__init__ 之前，保存用户传入的优化器
+        # 因为 DeepSpeed 初始化时会把 self.optimizer 设为 None
+        optimizers = kwargs.get('optimizers', (None, None))
+        self._user_optimizer = optimizers[0] if optimizers else None
+        
         super().__init__(*args, **kwargs)
         base = asdict(self.state)            # get the original HF TrainerState fields
         self.state = MyTrainerState(**base)  # replace with your own state
+
+    def create_optimizer(self):
+        """
+        重写 create_optimizer 以支持用户自定义优化器（如 AdamX）与 DeepSpeed 配合使用。
+        DeepSpeed 初始化时会把 self.optimizer 设为 None，然后调用此方法。
+        我们需要返回用户传入的优化器，而不是创建新的默认优化器。
+        """
+        # 如果用户传入了优化器，使用它
+        if self._user_optimizer is not None:
+            self.optimizer = self._user_optimizer
+            # 打印确认信息
+            if not dist.is_initialized() or dist.get_rank() == 0:
+                print(f"[StreamingTrainer] Using user-provided optimizer: {type(self.optimizer).__name__}")
+            return self.optimizer
+        
+        # 否则使用默认行为
+        return super().create_optimizer()
 
     def save_model(self, output_dir: Optional[str] = None, _internal_call: bool = False):
         """
@@ -196,7 +218,7 @@ class StreamingTrainer(Trainer):
                             real_keys.append(fixed_keys[1])  # lm_head
                         if n_layers is not None and str(n_layers + 1) in idx_list:
                             real_keys.append(fixed_keys[2])  # embed
-                        
+
                         # if n_layers is not None and str(n_layers) in idx_list:
                         #     real_keys.append(fixed_keys[2])  # embed
 
@@ -210,11 +232,30 @@ class StreamingTrainer(Trainer):
                         # save sub set
                         self._save(output_dir, state_dict=sub_sd)
 
+                        # 显式清理，避免 CUDA 内存泄漏和 C++ 析构异常
+                        del sub_sd, full_sd
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
+
                 else:
                     # save full (DeepSpeed gather full fp32 weights)
-                    state_dict = self.accelerator.get_state_dict(engine)
-                    if self.args.should_save:
-                        self._save(output_dir, state_dict=state_dict)
+                    # 注意：这里需要确保不会因为内存问题崩溃
+                    try:
+                        state_dict = self.accelerator.get_state_dict(engine)
+                        if self.args.should_save:
+                            self._save(output_dir, state_dict=state_dict)
+                        # 显式清理
+                        del state_dict
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
+                    except Exception as e:
+                        # 如果 get_state_dict 失败（例如内存不足），回退到 DeepSpeed checkpoint
+                        print(f"[WARN] Failed to save full model via get_state_dict: {e}")
+                        print(f"[INFO] Falling back to DeepSpeed checkpoint format")
+                        if self.args.should_save:
+                            self._save(output_dir, state_dict={})
+                        remove_dummy_checkpoint(self.args.should_save, output_dir, [WEIGHTS_NAME, SAFE_WEIGHTS_NAME])
+                        self.model_wrapped.save_checkpoint(output_dir)
 
             except ValueError:
                 # keep the original exception branch
@@ -233,6 +274,11 @@ class StreamingTrainer(Trainer):
         # Push to Hub with the original behavior
         if self.args.push_to_hub and not _internal_call:
             self.push_to_hub(commit_message="Model save", revision=self.args.hub_revision)
+
+        # 确保所有进程都完成保存（避免进程间不同步）
+        if dist.is_available() and dist.is_initialized():
+            dist.barrier()
+
         end_time = time.time()
         print(f"save_model time: {end_time - start_time} seconds")
 
@@ -308,5 +354,14 @@ class StreamingTrainer(Trainer):
             with warnings.catch_warnings(record=True) as caught_warnings:
                 torch.save(self.lr_scheduler.state_dict(), os.path.join(output_dir, SCHEDULER_NAME))
             reissue_pt_warnings(caught_warnings)
+
+        # 确保所有进程都完成保存
+        if dist.is_available() and dist.is_initialized():
+            dist.barrier()
+
+        # Flush 异步保存队列（如果使用了 patched DeepSpeed）
+        if self.is_deepspeed_enabled and hasattr(self.model_wrapped, "_async_flush"):
+            self.model_wrapped._async_flush(close=False)
+
         end_time = time.time()
         print(f"save_optimizer_and_scheduler time: {end_time - start_time} seconds")
