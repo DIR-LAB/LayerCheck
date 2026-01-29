@@ -131,7 +131,6 @@ def patched__save_zero_checkpoint(self, save_path, tag):
     zero_checkpoint_name = self._get_zero_ckpt_name(save_path, tag)
 
     save_layers = getattr(self, "should_save_layers", None)
-    print(f"save_optimizer_state: {save_layers}")
 
     if dist.is_initialized() and dist.get_world_size() > 1:
         obj_list = [save_layers]
@@ -165,20 +164,16 @@ def patched__save_zero_checkpoint(self, save_path, tag):
                 model_ties_embeddings = getattr(self.model.config, "tie_word_embeddings", False)
             else:
                 model_ties_embeddings = False
-        print(f"[ds_patch] model_ties_embeddings resolved to: {model_ties_embeddings}")
         if model_ties_embeddings:
             # weight_tying = True: embedding 和 lm_head 共享权重
-            print("model_ties_embeddings = True")
             fixed_keys = [0, bias]
             half_layers = [i + bias for i in real_layers if i not in fixed_keys]
         else:
             # weight_tying = False: embedding 和 lm_head 不共享权重
-            print("model_ties_embeddings = False")
             fixed_keys = [0, bias, bias+1]
             half_layers = [i + bias + 1 for i in real_layers if i not in fixed_keys]
 
         idx_list = real_layers + half_layers
-        print(f"idx_list: {idx_list}")
         idx_set  = set(idx_list)
 
         state_dict   = full_optim_sd['optimizer_state_dict']["state"]

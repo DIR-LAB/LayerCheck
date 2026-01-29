@@ -208,16 +208,26 @@ class StreamingTrainer(Trainer):
                             # if not get, go with the original behavior (no error, just filter layers by save_layers)
                             pass
 
+                        # 获取 weight_tie 配置
+                        weight_tie = getattr(getattr(self.model, "config", None), "tie_word_embeddings", False)
+
                         # unify the layer numbers passed in to string for prefix matching
                         idx_list = [str(i-1) for i in save_layers]
 
                         real_keys = []
                         if "-1" in idx_list:
                             real_keys.append(fixed_keys[0])  # norm
-                        if n_layers is not None and str(n_layers) in idx_list:
-                            real_keys.append(fixed_keys[1])  # lm_head
-                        if n_layers is not None and str(n_layers + 1) in idx_list:
-                            real_keys.append(fixed_keys[2])  # embed
+
+                        if not weight_tie:
+                            # 没有 weight_tie: 索引 n+1 → lm_head, 索引 n+2 → embed
+                            if n_layers is not None and str(n_layers) in idx_list:
+                                real_keys.append(fixed_keys[1])  # lm_head
+                            if n_layers is not None and str(n_layers + 1) in idx_list:
+                                real_keys.append(fixed_keys[2])  # embed
+                        else:
+                            # 有 weight_tie: 索引 n+1 → embed（lm_head 和 embed 共享）
+                            if n_layers is not None and str(n_layers) in idx_list:
+                                real_keys.append(fixed_keys[2])  # embed
 
                         # if n_layers is not None and str(n_layers) in idx_list:
                         #     real_keys.append(fixed_keys[2])  # embed

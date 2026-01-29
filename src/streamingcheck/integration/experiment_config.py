@@ -26,7 +26,7 @@ class ExperimentConfig:
         │   └── merged/          # LLMTailor merge 结果
         ├── logs/                # 训练日志
         │   ├── layer_update_mag.jsonl
-        │   ├── layer_weight_max.jsonl
+        │   ├── mean_weight.jsonl
         │   ├── checkpoint_threshold.jsonl
         │   └── checkpoint_flags.jsonl
         ├── analysis/            # 后处理分析
@@ -47,7 +47,7 @@ class ExperimentConfig:
 
     # 日志文件路径（自动生成）
     update_log_path: Optional[str] = field(default=None, init=False)
-    weight_log_path: Optional[str] = field(default=None, init=False)
+    mean_weight_log_path: Optional[str] = field(default=None, init=False)
     thr_log_path: Optional[str] = field(default=None, init=False)
     flag_log_path: Optional[str] = field(default=None, init=False)
     config_path: Optional[Path] = field(default=None, init=False, repr=False)
@@ -66,7 +66,7 @@ class ExperimentConfig:
 
         # 生成日志文件路径
         self.update_log_path = str(self.logs_dir / "layer_update_mag.jsonl")
-        self.weight_log_path = str(self.logs_dir / "layer_weight_max.jsonl")
+        self.mean_weight_log_path = str(self.logs_dir / "mean_weight.jsonl")
         self.thr_log_path = str(self.logs_dir / "checkpoint_threshold.jsonl")
         self.flag_log_path = str(self.logs_dir / "checkpoint_flags.jsonl")
         self.config_path = self.experiment_dir / "config.json"
@@ -135,7 +135,7 @@ class ExperimentConfig:
         """获取所有日志文件路径的字典"""
         return {
             "update_log_path": self.update_log_path,
-            "weight_log_path": self.weight_log_path,
+            "mean_weight_log_path": self.mean_weight_log_path,
             "thr_log_path": self.thr_log_path,
             "flag_log_path": self.flag_log_path,
         }

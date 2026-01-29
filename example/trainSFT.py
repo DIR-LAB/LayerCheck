@@ -166,6 +166,10 @@ class ModelArguments:
         default=1000.0,
         metadata={"help": "Checkpoint 触发阈值：层级更新幅度超过此值时保存该层"},
     )
+    embed_lm_head_checkpoint_threshold: Optional[float] = field(
+        default=None,
+        metadata={"help": "Checkpoint 触发阈值：embed 和 lm_head 层级更新幅度超过此值时保存该层"},
+    )
     model_ties_embeddings: Optional[bool] = field(
         default=None,
         metadata={"help": "模型是否共享 input embeddings 和 output head 权重。None 表示自动从 model.config.tie_word_embeddings 读取"},
@@ -181,9 +185,9 @@ class ModelArguments:
         default=None,
         metadata={"help": "层级更新幅度日志路径（留空自动生成）"},
     )
-    weight_log_path: Optional[str] = field(
+    mean_weight_log_path: Optional[str] = field(
         default=None,
-        metadata={"help": "层级权重最大值日志路径（留空自动生成）"},
+        metadata={"help": "层级 mean weight 日志路径（留空自动生成）"},
     )
     thr_log_path: Optional[str] = field(
         default=None,
@@ -230,6 +234,10 @@ class DataTrainingArguments:
         default="/lvs0/rccs-hpbdrt/minqiu/local_dataset",
         metadata={"help": "Path to local dataset. Will be used instead of dataset_name if provided."},
     )
+    dataset_key: Optional[str] = field(
+        default=None,
+        metadata={"help": "数据集标识符，用于自动选择 create_dataset 函数。可选: openthoughts, wikitext, medqa"},
+    )
     tokenized_dataset_path: Optional[str] = field(
         default=None,
         metadata={"help": "Path to pre-tokenized dataset. If provided, will load from this path instead of tokenizing again."},
@@ -252,6 +260,14 @@ class DataTrainingArguments:
         default="train,test",
         metadata={"help": "Comma separate list of the splits to use from the dataset."},
     )
+
+
+# 数据集函数映射
+DATASET_CREATE_FN_MAP = {
+    "openthoughts": create_OpenThoughts_datasets,
+    "wikitext": create_wikitext_datasets,
+    "medqa": create_medqa_datasets,
+}
 
 def get_parameter_groups(model: nn.Module, weight_decay: float):
     """
@@ -316,6 +332,19 @@ def get_parameter_groups(model: nn.Module, weight_decay: float):
             })
             param_group_id += 1
 
+    # 打印每个 param_group 对应的参数名，用于验证层映射
+    param_to_name = {id(p): name for name, p in model.named_parameters()}
+    print("=" * 60)
+    print("Param Group Mapping (验证层顺序):")
+    print("=" * 60)
+    for g in param_groups:
+        pgid = g["param_group_id"]
+        layer = g["layer"]
+        wd = g["weight_decay"]
+        names = [param_to_name.get(id(p), "?") for p in g["params"]]
+        print(f"pgid={pgid:3d} | layer={str(layer):30s} | wd={wd} | params={names[:2]}{'...' if len(names) > 2 else ''}")
+    print("=" * 60)
+
     return param_groups
 
 
@@ -357,8 +386,8 @@ def main(model_args, data_args, training_args):
         # 只有在用户未指定时才自动生成
         if model_args.update_log_path is None:
             model_args.update_log_path = log_paths["update_log_path"]
-        if model_args.weight_log_path is None:
-            model_args.weight_log_path = log_paths["weight_log_path"]
+        if model_args.mean_weight_log_path is None:
+            model_args.mean_weight_log_path = log_paths["mean_weight_log_path"]
         if model_args.thr_log_path is None:
             model_args.thr_log_path = log_paths["thr_log_path"]
         if model_args.flag_log_path is None:
@@ -374,8 +403,8 @@ def main(model_args, data_args, training_args):
     # 如果未使用 exp_config，确保有默认的日志路径
     if model_args.update_log_path is None:
         model_args.update_log_path = "logs/layer_update_mag.jsonl"
-    if model_args.weight_log_path is None:
-        model_args.weight_log_path = "logs/layer_weight_max.jsonl"
+    if model_args.mean_weight_log_path is None:
+        model_args.mean_weight_log_path = "logs/mean_weight.jsonl"
     if model_args.thr_log_path is None:
         model_args.thr_log_path = "logs/checkpoint_threshold.jsonl"
     if model_args.flag_log_path is None:
@@ -421,8 +450,18 @@ def main(model_args, data_args, training_args):
     if training_args.gradient_checkpointing:
         training_args.gradient_checkpointing_kwargs = {"use_reentrant": model_args.use_reentrant}
 
-    # datasets
-    train_dataset, eval_dataset = create_OpenThoughts_datasets(
+    # datasets - 根据 dataset_key 自动选择创建函数
+    if data_args.dataset_key and data_args.dataset_key in DATASET_CREATE_FN_MAP:
+        create_dataset_fn = DATASET_CREATE_FN_MAP[data_args.dataset_key]
+        if not dist.is_initialized() or dist.get_rank() == 0:
+            print(f"使用数据集创建函数: {create_dataset_fn.__name__} (dataset_key={data_args.dataset_key})")
+    else:
+        # 默认使用 OpenThoughts（向后兼容）
+        create_dataset_fn = create_OpenThoughts_datasets
+        if not dist.is_initialized() or dist.get_rank() == 0:
+            print(f"使用默认数据集创建函数: create_OpenThoughts_datasets")
+
+    train_dataset, eval_dataset = create_dataset_fn(
         tokenizer,
         data_args,
         training_args,
@@ -475,10 +514,11 @@ def main(model_args, data_args, training_args):
             lr=training_args.learning_rate,
             layer_num=model_args.layer_num,
             checkpoint_threshold=model_args.checkpoint_threshold,
+            embed_lm_head_checkpoint_threshold=model_args.embed_lm_head_checkpoint_threshold,
             model_ties_embeddings=model_ties_embeddings,
             max_steps_without_checkpoint=model_args.max_steps_without_checkpoint,
             update_log_path=model_args.update_log_path,
-            weight_log_path=model_args.weight_log_path,
+            mean_weight_log_path=model_args.mean_weight_log_path,
             thr_log_path=model_args.thr_log_path,
             flag_log_path=model_args.flag_log_path,
             only_rank0=model_args.only_rank0,
