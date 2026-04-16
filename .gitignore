@@ -211,6 +211,7 @@ wandb/
 output/
 legacy/
 DESIGN.md
+CLAUDE.md
 
 # Heavy binaries that should never be committed
 *.safetensors

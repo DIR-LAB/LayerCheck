@@ -63,7 +63,7 @@ trainer.optimizer = None  # important for when deepspeed_init is used as re-init
 An example with Training with StreamCheck (HuggingFace + DeepSpeed):
 
 ```bash
-accelerate launch --config_file "deepspeed_config_z3_qlora.yaml"  StreamingCheck/example/trainLLM.py \
+accelerate launch --config_file "experiments/configs/deepspeed_config_z3_qlora.yaml"  StreamingCheck/experiments/trainSFT.py \
 --model_name_or_path "Qwen/Qwen2.5-7B" \
 --dataset_name "ccdv/pubmed-summarization" \
 --dataset_path "local_datasets/pubmed-summarization" \

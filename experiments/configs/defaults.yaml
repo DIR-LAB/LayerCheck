@@ -41,4 +41,4 @@ logging:
 runtime:
   use_reentrant: true
   use_flash_attn: true
-  config_file: /home/users/u0001609/StreamingCheck/deepspeed_config_z3_qlora.yaml
+  config_file: /home/users/u0001609/StreamingCheck/experiments/configs/deepspeed_config_z3_qlora.yaml
