@@ -1,3 +1,6 @@
+import time as _time
+_PROGRAM_START = _time.time()
+
 from streamingcheck.integration.ds_patch import apply_deepspeed_patch
 apply_deepspeed_patch()
 
@@ -21,7 +24,7 @@ from utilsSFT import create_and_prepare_model, create_wikitext_datasets, create_
 from transformers.trainer_utils import is_main_process
 import torch.distributed as dist
 from streamingcheck.integration.hf_trainer import StreamingTrainer as Trainer
-from streamingcheck.integration.hf_callbacks import StreamingCheckpointFlowCallback
+from streamingcheck.integration.hf_callbacks import StreamingCheckpointFlowCallback, StepTimerCallback
 from streamingcheck.integration.optim.adamx import AdamX
 from streamingcheck.integration.experiment_config import create_experiment_config
 from accelerate import Accelerator
@@ -400,6 +403,36 @@ def main(model_args, data_args, training_args):
             print(exp_config)
             print("=" * 70 + "\n")
 
+            # 写 experiment_info.txt 到 meta/ 子目录（即使后续崩溃也有记录）
+            from datetime import datetime as _dt
+            from pathlib import Path as _Path
+            meta_dir = _Path(exp_config.experiment_dir) / "meta"
+            meta_dir.mkdir(parents=True, exist_ok=True)
+            info_path = meta_dir / "experiment_info.txt"
+            with open(info_path, "w") as f:
+                f.write(f"run_name: {training_args.run_name}\n")
+                f.write(f"experiment_dir: {exp_config.experiment_dir}\n")
+                f.write(f"started_at: {_dt.now().isoformat()}\n")
+                f.write(f"\n--- Model ---\n")
+                f.write(f"model_name_or_path: {model_args.model_name_or_path}\n")
+                f.write(f"layer_num: {model_args.layer_num}\n")
+                f.write(f"model_ties_embeddings: {model_args.model_ties_embeddings}\n")
+                f.write(f"\n--- Dataset ---\n")
+                f.write(f"dataset_key: {data_args.dataset_key}\n")
+                f.write(f"dataset_path: {data_args.dataset_path}\n")
+                f.write(f"\n--- Optimizer ---\n")
+                f.write(f"optimizer_type: {model_args.optimizer_type}\n")
+                f.write(f"checkpoint_threshold: {model_args.checkpoint_threshold}\n")
+                f.write(f"embed_lm_head_checkpoint_threshold: {model_args.embed_lm_head_checkpoint_threshold}\n")
+                f.write(f"max_steps_without_checkpoint: {model_args.max_steps_without_checkpoint}\n")
+                f.write(f"\n--- Training ---\n")
+                f.write(f"learning_rate: {training_args.learning_rate}\n")
+                f.write(f"seed: {training_args.seed}\n")
+                f.write(f"max_steps: {training_args.max_steps}\n")
+                f.write(f"num_train_epochs: {training_args.num_train_epochs}\n")
+                f.write(f"per_device_train_batch_size: {training_args.per_device_train_batch_size}\n")
+                f.write(f"resume_from_checkpoint: {training_args.resume_from_checkpoint}\n")
+
     # 如果未使用 exp_config，确保有默认的日志路径
     if model_args.update_log_path is None:
         model_args.update_log_path = "logs/layer_update_mag.jsonl"
@@ -423,7 +456,15 @@ def main(model_args, data_args, training_args):
         Accelerator.unwrap_model = patched_unwrap_model
 
     # model
+    import time as _time
+    model_load_start = _time.time()
     model, peft_config, tokenizer = create_and_prepare_model(model_args, data_args, training_args)
+    model_load_end = _time.time()
+    if not dist.is_initialized() or dist.get_rank() == 0:
+        print(f"\n{'='*70}")
+        print(f"Model loading time (create_and_prepare_model): {model_load_end - model_load_start:.2f}s")
+        print(f"  (includes: Disk → CPU → GPU transfer)")
+        print(f"{'='*70}\n")
 
     if model_args.use_flash_attn:
         # Move model to GPU if not already
@@ -539,6 +580,9 @@ def main(model_args, data_args, training_args):
         early_interval=model_args.early_interval,
     )
 
+    # 创建计时 callback
+    timer_cb = StepTimerCallback(print_every=10)
+
     trainer = Trainer(
         model=model,
         # tokenizer=tokenizer,
@@ -549,6 +593,7 @@ def main(model_args, data_args, training_args):
         optimizers=(optimizer, None),
         callbacks=[
         cb,   # 固定步保存（优先级最高）
+        timer_cb,  # 计时 callback
         # LayerSaveController(layers_to_save=[-1, 1, 2, 32, 33]),  # 如需手动指定
     ],
         data_collator=collator,
@@ -607,6 +652,65 @@ def main(model_args, data_args, training_args):
     checkpoint = None
     if training_args.resume_from_checkpoint is not None:
         checkpoint = training_args.resume_from_checkpoint
+
+    # 添加 callback 来测量 checkpoint 加载时间
+    import time
+
+    # 记录 train() 调用前的时间
+    train_call_start = time.time()
+
+    class CheckpointLoadTimerCallback(TrainerCallback):
+        def __init__(self, train_call_start_time, program_start_time):
+            self.train_call_start = train_call_start_time
+            self.program_start = program_start_time
+            self.train_begin_time = None
+            self.first_step_time = None
+            self.logged = False
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.train_begin_time = time.time()
+            if not dist.is_initialized() or dist.get_rank() == 0:
+                elapsed = self.train_begin_time - self.train_call_start
+                from_program_start = self.train_begin_time - self.program_start
+                print(f"\n{'='*70}")
+                print(f"Train begin (after checkpoint load)")
+                print(f"Time from train() call to train_begin: {elapsed:.2f} seconds")
+                print(f"Time from program start to train_begin: {from_program_start:.2f} seconds")
+                print(f"{'='*70}")
+
+        def on_step_begin(self, args, state, control, **kwargs):
+            if self.first_step_time is None:
+                self.first_step_time = time.time()
+
+        def on_step_end(self, args, state, control, **kwargs):
+            if not self.logged and self.train_begin_time is not None:
+                self.logged = True
+                if not dist.is_initialized() or dist.get_rank() == 0:
+                    now = time.time()
+                    train_begin_to_step = self.first_step_time - self.train_begin_time if self.first_step_time else 0
+                    total_init = self.first_step_time - self.train_call_start if self.first_step_time else 0
+                    first_step_duration = now - self.first_step_time if self.first_step_time else 0
+                    total_from_program_start = self.first_step_time - self.program_start if self.first_step_time else 0
+                    setup_before_train = self.train_call_start - self.program_start
+                    print(f"\n{'='*70}")
+                    print(f"Checkpoint Load Timing Summary:")
+                    print(f"  - program start to train() call: {setup_before_train:.2f}s (model/data/optimizer setup)")
+                    print(f"  - train() call to train_begin: {self.train_begin_time - self.train_call_start:.2f}s (includes checkpoint load)")
+                    print(f"  - train_begin to first_step_begin: {train_begin_to_step:.2f}s")
+                    print(f"  - first step duration: {first_step_duration:.2f}s")
+                    print(f"  - Total init time (train() to first_step_begin): {total_init:.2f}s")
+                    print(f"  -------")
+                    print(f"  - TOTAL recovery time (program start to first_step_begin): {total_from_program_start:.2f}s")
+                    print(f"{'='*70}\n")
+
+    if checkpoint is not None:
+        if not dist.is_initialized() or dist.get_rank() == 0:
+            print(f"\n{'='*70}")
+            print(f"Loading checkpoint from: {checkpoint}")
+            print(f"{'='*70}")
+
+    load_timer_cb = CheckpointLoadTimerCallback(train_call_start, _PROGRAM_START)
+    trainer.add_callback(load_timer_cb)
 
     trainer.train(resume_from_checkpoint=checkpoint)
 

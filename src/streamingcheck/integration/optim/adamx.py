@@ -395,8 +395,8 @@ class AdamX(Optimizer):
                 self._append_jsonl(self.update_log_path, self._max_delta)
                 # self._append_jsonl(self.thr_log_path, [self.threshold])
                 self._append_jsonl(self.thr_log_path, {
-                    "embed_lm_head": self.embed_lm_head_checkpoint_threshold,
-                    "layers": self.checkpoint_threshold,
+                    "embed_lm_head": self.embed_lm_head_checkpoint_threshold * lr,
+                    "layers": self.checkpoint_threshold * lr,
                 })
                 self._append_jsonl(self.mean_weight_log_path, mean_weight_merged)
 
@@ -407,9 +407,9 @@ class AdamX(Optimizer):
                     is_larger = (i == self.layer_num + 1)
 
                     if is_larger:
-                        thr = self.embed_lm_head_checkpoint_threshold
+                        thr = self.embed_lm_head_checkpoint_threshold * lr
                     else:
-                        thr = self.checkpoint_threshold
+                        thr = self.checkpoint_threshold * lr
 
                     if self._max_delta[i] >= thr:
                         flag.append(i)

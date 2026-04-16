@@ -47,7 +47,8 @@ def plot_relative_update(
     figsize: tuple = (24, 10),
     show_plot: bool = True,
     plot_A: bool = False,
-    plot_B: bool = False
+    plot_B: bool = False,
+    threshold_path: Optional[str] = None
 ) -> np.ndarray:
     """
     Plot per-step relative update.
@@ -62,6 +63,7 @@ def plot_relative_update(
         show_plot: Whether to show the plot
         plot_A: Whether to also plot A (mean weights)
         plot_B: Whether to also plot B (per-step updates)
+        threshold_path: Path to threshold JSONL file (optional)
 
     Returns:
         update: Per-step relative update array
@@ -179,7 +181,28 @@ def plot_relative_update(
                 va='center'
             )
 
-    # plt.ylim(0, y_max_normal * 1.1)
+    # Plot threshold line if provided
+    if threshold_path is not None:
+        with open(threshold_path, "r") as f:
+            threshold_lines = f.readlines()
+        threshold_values = [json.loads(line)["layers"] for line in threshold_lines]
+        threshold_slice = threshold_values[start_step:]
+        plt.plot(x_values, threshold_slice, color='red', linewidth=2.5,
+                 linestyle='--', label='threshold (layers)', alpha=0.8)
+        plt.annotate(
+            'threshold',
+            xy=(x_values[-1], threshold_slice[-1]),
+            xytext=(5, 0),
+            textcoords='offset points',
+            fontsize=14,
+            fontweight='bold',
+            color='red',
+            va='center'
+        )
+
+    # 给y轴设置一个上限
+    y_max = 0.01
+    plt.ylim(top=y_max)
     plt.xlabel("Steps", fontsize=30)
     plt.ylabel("Per-step Relative Update", fontsize=30)
     plt.xticks(fontsize=25)

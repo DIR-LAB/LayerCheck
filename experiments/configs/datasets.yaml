@@ -1,0 +1,14 @@
+openthoughts:
+  dataset_name: open-thoughts/OpenThoughts-114k
+  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/OpenThoughts-114k
+  batch_size: 4
+
+wikitext:
+  dataset_name: Salesforce/wikitext
+  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/wikitext
+  batch_size: 4
+
+medqa:
+  dataset_name: Malikeh1375/medical-question-answering-datasets
+  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/medical-question-answering-datasets
+  batch_size: 8

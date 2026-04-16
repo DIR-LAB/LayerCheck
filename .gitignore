@@ -205,5 +205,17 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
-/home/users/u0001609/StreamingCheck/example/wandb
+
+# Project-specific: experiment artifacts, legacy code, local design notes
+wandb/
 output/
+legacy/
+DESIGN.md
+
+# Heavy binaries that should never be committed
+*.safetensors
+*.pt
+
+# Temporary/working files
+run_dry.sh
+.DS_Store

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, List
 
@@ -7,6 +8,92 @@ from transformers import TrainerCallback, TrainingArguments, TrainerState
 from transformers.trainer_callback import ExportableState, TrainerControl
 from transformers.trainer_utils import IntervalStrategy
 from transformers.trainer_utils import SaveStrategy  # 新版里 SaveStrategy 也来自 trainer_utils
+
+import torch.distributed as dist
+
+
+class StepTimerCallback(TrainerCallback):
+    """
+    记录每个 training step 的时间，用于分析 checkpoint 和 training 的 overlap。
+    """
+
+    def __init__(self, print_every: int = 10):
+        """
+        Args:
+            print_every: 每隔多少步打印一次详细时间
+        """
+        self.print_every = print_every
+        self._step_start_time = None
+        self._step_times = []
+        self._ckpt_steps = []  # 记录有 checkpoint 的步
+
+    def on_step_begin(self, args, state, control, **kwargs):
+        self._step_start_time = time.time()
+        return control
+
+    def on_step_end(self, args, state, control, **kwargs):
+        if self._step_start_time is not None:
+            elapsed = time.time() - self._step_start_time
+            self._step_times.append((state.global_step, elapsed, control.should_save))
+
+            if control.should_save:
+                self._ckpt_steps.append(state.global_step)
+
+            # 只在 rank 0 打印
+            is_main = not dist.is_initialized() or dist.get_rank() == 0
+
+            if is_main and state.global_step % self.print_every == 0:
+                # 计算最近 print_every 步的统计
+                recent = self._step_times[-self.print_every:]
+                avg_time = sum(t[1] for t in recent) / len(recent)
+                ckpt_in_recent = sum(1 for t in recent if t[2])
+
+                print(f"[step-timer] step={state.global_step} | this_step={elapsed:.3f}s | "
+                      f"avg_last_{self.print_every}={avg_time:.3f}s | ckpt_count={ckpt_in_recent}")
+
+        return control
+
+    def on_train_end(self, args, state, control, **kwargs):
+        is_main = not dist.is_initialized() or dist.get_rank() == 0
+        if not is_main or not self._step_times:
+            return control
+
+        # 汇总统计
+        all_times = [t[1] for t in self._step_times]
+        ckpt_times = [t[1] for t in self._step_times if t[2]]
+        non_ckpt_times = [t[1] for t in self._step_times if not t[2]]
+
+        print("\n" + "=" * 70)
+        print("Step Timing Summary")
+        print("=" * 70)
+        print(f"  Total steps:           {len(all_times)}")
+        print(f"  Checkpoint steps:      {len(ckpt_times)}")
+        print(f"  Non-checkpoint steps:  {len(non_ckpt_times)}")
+        print("-" * 70)
+
+        if all_times:
+            print(f"  All steps avg:         {sum(all_times)/len(all_times):.3f}s")
+        if ckpt_times:
+            print(f"  Checkpoint steps avg:  {sum(ckpt_times)/len(ckpt_times):.3f}s")
+        if non_ckpt_times:
+            print(f"  Non-ckpt steps avg:    {sum(non_ckpt_times)/len(non_ckpt_times):.3f}s")
+
+        if ckpt_times and non_ckpt_times:
+            overhead = sum(ckpt_times)/len(ckpt_times) - sum(non_ckpt_times)/len(non_ckpt_times)
+            print("-" * 70)
+            print(f"  Checkpoint overhead:   {overhead:.3f}s per checkpoint step")
+            print(f"  (This is the sync part that blocks training)")
+
+        print("=" * 70 + "\n")
+
+        # 打印 ds_patch 的计时统计
+        try:
+            from streamingcheck.integration.ds_patch import print_timing_summary
+            print_timing_summary()
+        except ImportError:
+            pass
+
+        return control
 
 @dataclass
 class StreamingCheckpointConfig(ExportableState):

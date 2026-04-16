@@ -377,7 +377,8 @@ def plot_cumsum_with_new_threshold(
     new_threshold: float,
     weight_tie: bool = True,
     figsize: tuple = (20, 10),
-    show_plot: bool = True
+    show_plot: bool = True,
+    output_json_path: Optional[str] = None
 ) -> Tuple[np.ndarray, np.ndarray, List[List[int]]]:
     """
     Read cumsum data (already with threshold resets), recover delta,
@@ -390,6 +391,7 @@ def plot_cumsum_with_new_threshold(
         weight_tie: Whether weight tying is used
         figsize: Figure size
         show_plot: Whether to display the plot
+        output_json_path: Optional path to save cumsum data as JSON
 
     Returns:
         U_data: New cumsum data with new threshold resets
@@ -551,6 +553,13 @@ def plot_cumsum_with_new_threshold(
             print(f"{lbl:<20} {reset_count[j]:<12} {avg_interval:<20.2f} {var_interval:<15.2f}")
 
     print("="*80)
+
+    # Save cumsum data to JSON if output path is provided
+    if output_json_path is not None:
+        with open(output_json_path, "w", encoding="utf-8") as f:
+            for row in U_data:
+                f.write(json.dumps(row.tolist()) + "\n")
+        print(f"\nCumsum data saved to: {output_json_path}")
 
     return U_data, reset_count, reset_steps
 

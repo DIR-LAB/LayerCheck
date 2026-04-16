@@ -206,24 +206,64 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
 
     return train_data, valid_data
 
+import time
+import torch
+
 def create_and_prepare_model(args, data_args, training_args):
-    if args.use_unsloth:
+    """
+    Timed version with fine-grained breakdown.
+    Goal: disambiguate:
+      - HF shard loading time (storage + CPU deserialize)
+      - tokenizer loading time
+      - embedding resize time
+      - any accidental GPU sync/copy time (usually near-zero here unless unsloth/quant does something)
+    """
+
+    def _is_main():
+        try:
+            import torch.distributed as dist
+            return (not dist.is_available()) or (not dist.is_initialized()) or dist.get_rank() == 0
+        except Exception:
+            return True
+
+    def _sync_cuda():
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+
+    def _log(msg):
+        if _is_main():
+            print(msg, flush=True)
+
+    def _timer(name, t0, t1):
+        _log(f"[MODEL-LOAD-TIMER] {name:<35s}: {t1 - t0:.2f}s")
+
+    # ------------------- sanity info -------------------
+    _log("\n" + "=" * 80)
+    _log("[MODEL-LOAD-TIMER] create_and_prepare_model() breakdown")
+    _log(f"[MODEL-LOAD-TIMER] bf16={training_args.bf16}  flash_attn={getattr(args,'use_flash_attn',False)}  "
+         f"unsloth={getattr(args,'use_unsloth',False)}  4bit={getattr(args,'use_4bit_quantization',False)}  "
+         f"8bit={getattr(args,'use_8bit_quantization',False)}")
+    _log("=" * 80)
+
+    t_total0 = time.time()
+
+    # ------------------- optional unsloth import -------------------
+    t0 = time.time()
+    if getattr(args, "use_unsloth", False):
         from unsloth import FastLanguageModel
+    t1 = time.time()
+    _timer("import unsloth (if enabled)", t0, t1)
+
+    # ------------------- bnb / quant config -------------------
     bnb_config = None
     quant_storage_dtype = None
 
-    if (
-        torch.distributed.is_available()
-        and torch.distributed.is_initialized()
-        and torch.distributed.get_world_size() > 1
-        and args.use_unsloth
-    ):
-        raise NotImplementedError("Unsloth is not supported in distributed training")
+    t0 = time.time()
+    if getattr(args, "use_4bit_quantization", False):
+        from transformers import BitsAndBytesConfig
 
-    if args.use_4bit_quantization:
         compute_dtype = getattr(torch, args.bnb_4bit_compute_dtype)
         quant_storage_dtype = getattr(torch, args.bnb_4bit_quant_storage_dtype)
-
         bnb_config = BitsAndBytesConfig(
             load_in_4bit=args.use_4bit_quantization,
             bnb_4bit_quant_type=args.bnb_4bit_quant_type,
@@ -232,40 +272,71 @@ def create_and_prepare_model(args, data_args, training_args):
             bnb_4bit_quant_storage=quant_storage_dtype,
         )
 
-        if compute_dtype == torch.float16 and args.use_4bit_quantization:
+        if compute_dtype == torch.float16:
             major, _ = torch.cuda.get_device_capability()
             if major >= 8:
-                print("=" * 80)
-                print("Your GPU supports bfloat16, you can accelerate training with the argument --bf16")
-                print("=" * 80)
-        elif args.use_8bit_quantization:
-            bnb_config = BitsAndBytesConfig(load_in_8bit=args.use_8bit_quantization)
+                _log("=" * 80)
+                _log("Your GPU supports bfloat16, you can accelerate training with --bf16")
+                _log("=" * 80)
 
-    if args.use_unsloth:
-        # Load model
+    elif getattr(args, "use_8bit_quantization", False):
+        from transformers import BitsAndBytesConfig
+        bnb_config = BitsAndBytesConfig(load_in_8bit=args.use_8bit_quantization)
+    t1 = time.time()
+    _timer("build quantization config", t0, t1)
+
+    # ------------------- distributed unsloth guard -------------------
+    t0 = time.time()
+    if (
+        torch.distributed.is_available()
+        and torch.distributed.is_initialized()
+        and torch.distributed.get_world_size() > 1
+        and getattr(args, "use_unsloth", False)
+    ):
+        raise NotImplementedError("Unsloth is not supported in distributed training")
+    t1 = time.time()
+    _timer("distributed checks", t0, t1)
+
+    # ------------------- load model -------------------
+    # NOTE: HF "Loading checkpoint shards" will appear here.
+    t0 = time.time()
+    _sync_cuda()
+    t0s = time.time()
+
+    if getattr(args, "use_unsloth", False):
         model, _ = FastLanguageModel.from_pretrained(
             model_name=args.model_name_or_path,
             cache_dir="",
             max_seq_length=data_args.max_seq_length,
             dtype=None,
-            load_in_4bit=args.use_4bit_quantization,
+            load_in_4bit=getattr(args, "use_4bit_quantization", False),
         )
-        print("use_unsloth=True"),
+        _log("[MODEL-LOAD-TIMER] use_unsloth=True")
     else:
+        from transformers import AutoModelForCausalLM
+
         torch_dtype = torch.bfloat16 if training_args.bf16 else torch.float16
-        # torch_dtype = torch.float16
         model = AutoModelForCausalLM.from_pretrained(
             args.model_name_or_path,
             cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models",
             quantization_config=bnb_config,
             trust_remote_code=True,
-            attn_implementation="flash_attention_2" if args.use_flash_attn else "eager",
+            attn_implementation="flash_attention_2" if getattr(args, "use_flash_attn", False) else "eager",
             torch_dtype=torch_dtype,
         )
 
+    _sync_cuda()
+    t1s = time.time()
+    _timer("from_pretrained (model weights)", t0s, t1s)
+
+    t1 = time.time()
+    _timer("load model (total section)", t0, t1)
+
+    # ------------------- peft config creation (no actual injection here) -------------------
     peft_config = None
-    chat_template = None
-    if args.use_peft_lora and not args.use_unsloth:
+    t0 = time.time()
+    if getattr(args, "use_peft_lora", False) and not getattr(args, "use_unsloth", False):
+        from peft import LoraConfig
         peft_config = LoraConfig(
             lora_alpha=args.lora_alpha,
             lora_dropout=args.lora_dropout,
@@ -276,9 +347,14 @@ def create_and_prepare_model(args, data_args, training_args):
             if args.lora_target_modules != "all-linear"
             else args.lora_target_modules,
         )
+    t1 = time.time()
+    _timer("build peft_config (LoRA)", t0, t1)
 
+    # ------------------- tokenizer + special tokens -------------------
     special_tokens = None
     chat_template = None
+
+    t0 = time.time()
     if args.chat_template_format == "chatml":
         special_tokens = ChatmlSpecialTokens
         chat_template = DEFAULT_CHATML_CHAT_TEMPLATE
@@ -288,7 +364,12 @@ def create_and_prepare_model(args, data_args, training_args):
     elif args.chat_template_format == "llama3":
         special_tokens = Llama3SpecialTokens
         chat_template = DEFAULT_LLAMA3_CHAT_TEMPLATE
+    t1 = time.time()
+    _timer("select chat template/special tokens", t0, t1)
 
+    # load tokenizer
+    t0 = time.time()
+    from transformers import AutoTokenizer
     if special_tokens is not None:
         tokenizer = AutoTokenizer.from_pretrained(
             args.model_name_or_path,
@@ -305,16 +386,34 @@ def create_and_prepare_model(args, data_args, training_args):
 
         model.config.pad_token_id = tokenizer.pad_token_id
         tokenizer.chat_template = chat_template
-        # make embedding resizing configurable?
-        model.resize_token_embeddings(len(tokenizer), pad_to_multiple_of=8, mean_resizing=False)
-        
     else:
-        tokenizer = AutoTokenizer.from_pretrained(args.model_name_or_path, cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models", trust_remote_code=True, use_fast=True)
+        tokenizer = AutoTokenizer.from_pretrained(
+            args.model_name_or_path,
+            cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models",
+            trust_remote_code=True,
+            use_fast=True,
+        )
         tokenizer.pad_token = tokenizer.eos_token
-        print("special_tokens is None")
+        _log("[MODEL-LOAD-TIMER] special_tokens is None")
+    t1 = time.time()
+    _timer("load tokenizer", t0, t1)
 
-    if args.use_unsloth:
-        # Do model patching and add fast LoRA weights
+    # ------------------- resize embeddings (can touch GPU if model already on GPU; usually CPU here) -------------------
+    t0 = time.time()
+    _sync_cuda()
+    t0s = time.time()
+    if special_tokens is not None:
+        # NOTE: this can be expensive on big models; and if model is on GPU it will sync/copy.
+        model.resize_token_embeddings(len(tokenizer), pad_to_multiple_of=8, mean_resizing=False)
+    _sync_cuda()
+    t1s = time.time()
+    _timer("resize_token_embeddings (if any)", t0s, t1s)
+    t1 = time.time()
+    _timer("embedding resize (total section)", t0, t1)
+
+    # ------------------- unsloth peft injection (may add work) -------------------
+    t0 = time.time()
+    if getattr(args, "use_unsloth", False):
         model = FastLanguageModel.get_peft_model(
             model,
             lora_alpha=args.lora_alpha,
@@ -327,16 +426,15 @@ def create_and_prepare_model(args, data_args, training_args):
             random_state=training_args.seed,
             max_seq_length=data_args.max_seq_length,
         )
+    t1 = time.time()
+    _timer("unsloth get_peft_model (if enabled)", t0, t1)
 
-    def randomize_weights(model):
-        for name, param in model.named_parameters():
-            if param.requires_grad:
-                if param.dim() > 1:
-                    torch.nn.init.xavier_uniform_(param)
-                else:
-                    torch.nn.init.zeros_(param)
-
-    # randomize_weights(model)
+    # ------------------- total -------------------
+    _sync_cuda()
+    t_total1 = time.time()
+    _log("-" * 80)
+    _log(f"[MODEL-LOAD-TIMER] TOTAL create_and_prepare_model: {t_total1 - t_total0:.2f}s")
+    _log("-" * 80 + "\n")
 
     return model, peft_config, tokenizer
 

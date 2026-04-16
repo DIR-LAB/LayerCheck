@@ -6,9 +6,41 @@ import queue
 import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
+from collections import defaultdict
 
 import torch
 import torch.distributed as dist
+
+# --------- 全局计时统计 ----------
+_timing_stats = defaultdict(list)
+_timing_lock = threading.Lock()
+
+def record_timing(name: str, elapsed: float):
+    """记录计时数据"""
+    with _timing_lock:
+        _timing_stats[name].append(elapsed)
+
+def get_timing_stats():
+    """获取计时统计"""
+    with _timing_lock:
+        return dict(_timing_stats)
+
+def print_timing_summary():
+    """打印计时汇总"""
+    stats = get_timing_stats()
+    if not stats:
+        print("[Timing] No timing data collected")
+        return
+
+    print("\n" + "=" * 70)
+    print("Checkpoint Timing Summary")
+    print("=" * 70)
+    for name, times in sorted(stats.items()):
+        if times:
+            avg = sum(times) / len(times)
+            total = sum(times)
+            print(f"  {name:40s}: avg={avg:.3f}s, total={total:.3f}s, count={len(times)}")
+    print("=" * 70 + "\n")
 
 # --------- 只复制张量，容器复用结构（避免深拷贝） ----------
 def _snapshot_no_deepcopy(obj, _memo=None):
@@ -94,9 +126,20 @@ def _ensure_async_saver(self, max_inflight=2):
                 if item is None:
                     self._async_q.task_done()
                     break
-                payload, path = item
+                payload, path, enqueue_time = item
                 try:
+                    # 记录从入队到开始保存的等待时间
+                    wait_time = time.time() - enqueue_time
+                    record_timing("async_queue_wait", wait_time)
+
+                    # 实际磁盘写入
+                    disk_start = time.time()
                     self.checkpoint_engine.save(payload, path)
+                    disk_elapsed = time.time() - disk_start
+                    record_timing("async_disk_write", disk_elapsed)
+
+                    if dist.is_initialized() and dist.get_rank() == 0:
+                        print(f"[async-save] disk_write={disk_elapsed:.3f}s, queue_wait={wait_time:.3f}s, path={os.path.basename(path)}")
                 except Exception as e:
                     print(f"[async-save][ERROR] {e}")
                 finally:
@@ -109,11 +152,14 @@ def _async_save(self, payload, path):
     if getattr(self, "_async_closed", False):
         # 如果已经关闭，直接同步保存
         try:
+            sync_start = time.time()
             self.checkpoint_engine.save(payload, path)
+            record_timing("sync_disk_write_fallback", time.time() - sync_start)
         except Exception as e:
             print(f"[async-save-fallback][ERROR] {e}")
     else:
-        self._async_q.put((payload, path))
+        enqueue_time = time.time()
+        self._async_q.put((payload, path, enqueue_time))
 
 def _async_flush(self, close=False):
     if hasattr(self, "_async_q") and not getattr(self, "_async_closed", False):
@@ -128,6 +174,8 @@ def _async_flush(self, close=False):
 
 # --------- 你的保存函数（只复制张量，避免深拷贝元数据） ----------
 def patched__save_zero_checkpoint(self, save_path, tag):
+    ckpt_total_start = time.time()
+
     zero_checkpoint_name = self._get_zero_ckpt_name(save_path, tag)
 
     save_layers = getattr(self, "should_save_layers", None)
@@ -138,7 +186,10 @@ def patched__save_zero_checkpoint(self, save_path, tag):
         save_layers = obj_list[0]
 
     # 注意：调用一次 state_dict（ZeRO 下这也是一个大头，但必须做）
+    state_dict_start = time.time()
     full_optim_sd = self.optimizer.state_dict()
+    state_dict_elapsed = time.time() - state_dict_start
+    record_timing("optimizer_state_dict", state_dict_elapsed)
 
     if save_layers:
         real_layers = list(save_layers)
@@ -203,14 +254,24 @@ def patched__save_zero_checkpoint(self, save_path, tag):
             ds_version=torch.__version__,
         )
 
-    # 关键：生成“只复制张量数据”的快照，其他元数据复用（避免深拷贝）
+    # 关键：生成"只复制张量数据"的快照，其他元数据复用（避免深拷贝）
+    snapshot_start = time.time()
     frozen = _snapshot_no_deepcopy(zero_sd)
+    snapshot_elapsed = time.time() - snapshot_start
+    record_timing("snapshot_copy", snapshot_elapsed)
 
     # 入队异步保存，立刻返回继续训练
     _async_save(self, frozen, zero_checkpoint_name)
 
     if self.global_rank == 0:
         self._copy_recovery_script(save_path)
+
+    # 记录同步部分的总时间（不含异步磁盘写入）
+    sync_total_elapsed = time.time() - ckpt_total_start
+    record_timing("checkpoint_sync_total", sync_total_elapsed)
+
+    if self.global_rank == 0:
+        print(f"[ckpt-timing] step={tag} | state_dict={state_dict_elapsed:.3f}s | snapshot={snapshot_elapsed:.3f}s | sync_total={sync_total_elapsed:.3f}s")
 
     return 'zero' if self.zero_optimization() else 'bf16_zero'
 

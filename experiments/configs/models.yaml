@@ -1,0 +1,14 @@
+qwen2.5-3b:
+  model_name_or_path: Qwen/Qwen2.5-3B
+  layer_num: 36
+  model_ties_embeddings: true
+
+qwen2.5-7b:
+  model_name_or_path: Qwen/Qwen2.5-7B
+  layer_num: 28
+  model_ties_embeddings: false
+
+llama-3.2-1b:
+  model_name_or_path: meta-llama/Llama-3.2-1B
+  layer_num: 16
+  model_ties_embeddings: true

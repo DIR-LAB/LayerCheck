@@ -20,7 +20,14 @@ from .weight_analysis import (
     plot_updates_cumsum_squared,
 )
 from .report_layer_size import get_layer_sizes
-from .risk import calculate_risk, plot_risk, threshold_risk_analysis, threshold_risk_analysis_from_cumsum, find_threshold_bounds
+from .risk import (calculate_risk, plot_risk, 
+    threshold_risk_analysis, 
+    threshold_risk_analysis_from_cumsum, 
+    find_threshold_bounds, 
+    find_equivalent_frequent_interval,
+    calculate_frequent_ckpt_risk,
+    plot_multi_risk,
+)
 
 
 __all__ = [
@@ -43,4 +50,7 @@ __all__ = [
     'plot_cumsum_with_new_threshold',
     'plot_per_step_delta',
     'find_threshold_bounds',
+    'find_equivalent_frequent_interval',
+    'calculate_frequent_ckpt_risk',
+    'plot_multi_risk',
 ]
