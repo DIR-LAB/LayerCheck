@@ -10,6 +10,10 @@
 #                  --embed-threshold 50 --seed 42 --lr 2e-5
 #
 # All other parameters come from configs/defaults.yaml
+export TORCHINDUCTOR_COMPILE_THREADS=1
+export TORCH_COMPILE_DISABLE=1
+export OMP_NUM_THREADS=4
+export MKL_NUM_THREADS=4
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -33,10 +37,14 @@ if [[ $# -lt 1 ]]; then
     echo "  --merge-step N         Merge checkpoint source step (required for merge mode)"
     echo "  --embed-threshold N    Embed/lm_head layer threshold"
     echo "  --max-steps-no-ckpt N  Max steps without forced checkpoint"
+    echo "  --no-load-optimizer    Skip loading optimizer/scheduler states on resume"
+    echo "                         (optimizer restarts from zero momentum)"
+    echo "  --early-interval N     Early-phase save interval (default: from defaults.yaml)"
     echo "  --seed N               Random seed (default: 100)"
     echo "  --lr FLOAT             Learning rate (default: 1e-5)"
     echo "  --epochs N             Num train epochs"
     echo "  --max-steps N          Max training steps"
+    echo "  --save-steps N         Full checkpoint every N steps (default: 10000)"
     echo "  --experiments-root P   Override output root directory"
     exit 1
 fi
@@ -52,8 +60,9 @@ fi
 # ==================== Parse overrides ====================
 MODEL="" DATASET="" THR=""
 RESUME="" MERGE_STEP="" EMBED_THR=""
+NO_LOAD_OPT="" OVERRIDE_EARLY_INTERVAL=""
 OVERRIDE_SEED="" OVERRIDE_LR="" OVERRIDE_EPOCHS="" OVERRIDE_MAX_STEPS=""
-OVERRIDE_MAX_STEPS_NO_CKPT="" OVERRIDE_EXPERIMENTS_ROOT=""
+OVERRIDE_MAX_STEPS_NO_CKPT="" OVERRIDE_EXPERIMENTS_ROOT="" OVERRIDE_SAVE_STEPS=""
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -64,11 +73,14 @@ while [[ $# -gt 0 ]]; do
         --merge-step)         MERGE_STEP="$2"; shift 2 ;;
         --embed-threshold)    EMBED_THR="$2"; shift 2 ;;
         --max-steps-no-ckpt)  OVERRIDE_MAX_STEPS_NO_CKPT="$2"; shift 2 ;;
+        --no-load-optimizer)  NO_LOAD_OPT="1"; shift ;;
+        --early-interval)     OVERRIDE_EARLY_INTERVAL="$2"; shift 2 ;;
         --seed)               OVERRIDE_SEED="$2"; shift 2 ;;
         --lr)                 OVERRIDE_LR="$2"; shift 2 ;;
         --epochs)             OVERRIDE_EPOCHS="$2"; shift 2 ;;
         --max-steps)          OVERRIDE_MAX_STEPS="$2"; shift 2 ;;
         --experiments-root)   OVERRIDE_EXPERIMENTS_ROOT="$2"; shift 2 ;;
+        --save-steps)         OVERRIDE_SAVE_STEPS="$2"; shift 2 ;;
         *) echo "ERROR: Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -162,6 +174,10 @@ if [[ -n "$OVERRIDE_MAX_STEPS_NO_CKPT" ]]; then
     max_steps_without_checkpoint="$OVERRIDE_MAX_STEPS_NO_CKPT"
     OVERRIDES_CHANGED+="  max_steps_without_checkpoint: ${OVERRIDE_MAX_STEPS_NO_CKPT}\n"
 fi
+if [[ -n "$OVERRIDE_EARLY_INTERVAL" ]]; then
+    early_interval="$OVERRIDE_EARLY_INTERVAL"
+    OVERRIDES_CHANGED+="  early_interval: ${OVERRIDE_EARLY_INTERVAL}\n"
+fi
 if [[ -n "$OVERRIDE_SEED" ]]; then
     seed="$OVERRIDE_SEED"
     OVERRIDES_CHANGED+="  seed: ${OVERRIDE_SEED}\n"
@@ -178,6 +194,10 @@ if [[ -n "$OVERRIDE_MAX_STEPS" ]]; then
     max_steps="$OVERRIDE_MAX_STEPS"
     OVERRIDES_CHANGED+="  max_steps: ${OVERRIDE_MAX_STEPS}\n"
 fi
+if [[ -n "$OVERRIDE_SAVE_STEPS" ]]; then
+    save_steps="$OVERRIDE_SAVE_STEPS"
+    OVERRIDES_CHANGED+="  save_steps: ${OVERRIDE_SAVE_STEPS}\n"
+fi
 
 # ==================== Construct run_name ====================
 RUN_NAME="${MODE}__${MODEL}__${DATASET}__thr${THR}"
@@ -191,10 +211,16 @@ fi
 # merge: append source step
 [[ "$MODE" == "merge" && -n "$MERGE_STEP" ]] && RUN_NAME+="__step${MERGE_STEP}"
 
-# Non-default override tags
+# Non-default override tags (every override must appear in the name)
+[[ -n "$NO_LOAD_OPT" ]] && RUN_NAME+="__noopt"
+[[ -n "$OVERRIDE_EARLY_INTERVAL" ]] && RUN_NAME+="__ei${OVERRIDE_EARLY_INTERVAL}"
 [[ -n "$EMBED_THR" ]] && RUN_NAME+="__embthr${EMBED_THR}"
+[[ -n "$OVERRIDE_MAX_STEPS_NO_CKPT" ]] && RUN_NAME+="__maxnockpt${OVERRIDE_MAX_STEPS_NO_CKPT}"
 [[ -n "$OVERRIDE_SEED" && "$OVERRIDE_SEED" != "100" ]] && RUN_NAME+="__seed${OVERRIDE_SEED}"
 [[ -n "$OVERRIDE_LR" ]] && RUN_NAME+="__lr${OVERRIDE_LR}"
+[[ -n "$OVERRIDE_EPOCHS" ]] && RUN_NAME+="__ep${OVERRIDE_EPOCHS}"
+[[ -n "$OVERRIDE_MAX_STEPS" ]] && RUN_NAME+="__maxsteps${OVERRIDE_MAX_STEPS}"
+[[ -n "$OVERRIDE_SAVE_STEPS" ]] && RUN_NAME+="__save${OVERRIDE_SAVE_STEPS}"
 
 # Timestamp
 RUN_NAME+="__$(date +%Y%m%d_%H%M)"
@@ -222,6 +248,7 @@ echo "  dataset:              ${DATASET}"
 echo "  checkpoint_threshold: ${THR}"
 [[ -n "$RESUME" ]] && echo "  resume:               ${RESUME}"
 [[ -n "$MERGE_STEP" ]] && echo "  merge_step:           ${MERGE_STEP}"
+[[ -n "$NO_LOAD_OPT" ]] && echo "  no_load_optimizer:    true (optimizer will restart from zero momentum)"
 echo ""
 if [[ -n "$OVERRIDES_CHANGED" ]]; then
     echo "--- Changed Parameters (differ from defaults) ---"
@@ -307,13 +334,32 @@ CMD+=" --use_flash_attn ${use_flash_attn}"
 
 # Resume
 [[ -n "$RESUME" ]] && CMD+=" --resume_from_checkpoint \"${RESUME}\""
+[[ -n "$NO_LOAD_OPT" ]] && CMD+=" --no_load_optimizer true"
 
 # Save launch command
 echo "$CMD" > "${EXP_DIR}/meta/launch_command.sh"
 
+# ==================== Resource knobs ====================
+# With the pinned dependency set from the `Tian` env (transformers 4.51.3,
+# datasets 3.5.1, deepspeed 0.17.4), num_proc=32 runs fine on both qc-a100
+# and a100 — matches the original notebook-driven workflow. Override any of
+# these in the shell before calling run.sh if a specific partition misbehaves.
+: "${HF_MAP_NUM_PROC:=32}"              # HF datasets .map(num_proc=...) per rank
+: "${TOKENIZERS_PARALLELISM:=false}"    # standard HF advice for multi-proc training
+: "${TORCH_COMPILE_DISABLE:=1}"         # trainSFT.py does not call torch.compile
+: "${TORCHINDUCTOR_COMPILE_THREADS:=1}" # harmless when torch.compile is off
+: "${WANDB_PROJECT:=huggingface}"    # HF Trainer reads this when report_to=wandb
+export HF_MAP_NUM_PROC TOKENIZERS_PARALLELISM
+export TORCH_COMPILE_DISABLE TORCHINDUCTOR_COMPILE_THREADS
+export WANDB_PROJECT
+
+echo "[resource] HF_MAP_NUM_PROC=${HF_MAP_NUM_PROC}, TOKENIZERS_PARALLELISM=${TOKENIZERS_PARALLELISM}"
+
 # ==================== Launch ====================
-eval "$CMD"
-EXIT_CODE=$?
+LOG_FILE="${EXP_DIR}/logs/train.log"
+mkdir -p "$(dirname "$LOG_FILE")"
+eval "$CMD" 2>&1 | tee "$LOG_FILE"
+EXIT_CODE=${PIPESTATUS[0]}
 
 # ==================== Post-training extraction ====================
 if [[ $EXIT_CODE -eq 0 ]]; then

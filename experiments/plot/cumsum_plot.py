@@ -2,9 +2,12 @@
 Cumulative sum plotting module.
 """
 import json
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import Optional
+from typing import Optional, Union
+
+from ._style import FIGSIZE, apply_defaults, savefig
 
 
 def get_layer_label(j: int, num_of_layers: int, weight_tie: bool) -> str:
@@ -26,8 +29,9 @@ def load_and_cumsum_plot(
     num_of_layers: int,
     weight_tie: bool = True,
     cumsum_json_out: Optional[str] = None,
-    figsize: tuple = (20, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ) -> np.ndarray:
     """
     Read JSON file, compute cumulative sum by step, plot and optionally save cumsum result.
@@ -43,6 +47,7 @@ def load_and_cumsum_plot(
     Returns:
         cumsum_data: Cumulative sum data array
     """
+    apply_defaults()
     # Read JSON file
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -79,10 +84,10 @@ def load_and_cumsum_plot(
         lbl = get_layer_label(j, num_of_layers, weight_tie)
         plt.plot(x_values, col_values, alpha=0.5, linewidth=1.5, label=lbl)
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("Cumulative Value", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("Cumulative Value")
+    plt.xticks()
+    plt.yticks()
     plt.ylim(bottom=0)
     plt.grid(True)
 
@@ -90,7 +95,6 @@ def load_and_cumsum_plot(
         loc="upper left",
         bbox_to_anchor=(1.02, 1),
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
         borderaxespad=0,
@@ -99,6 +103,7 @@ def load_and_cumsum_plot(
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 

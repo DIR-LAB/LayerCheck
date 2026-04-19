@@ -288,3 +288,43 @@ def apply_deepspeed_patch():
     DeepSpeedEngine._async_flush = _async_flush  # 暴露 flush 方法
     # 可选：也可以 patch save_checkpoint，让 should_save_layers 传递更靠前
     return True
+
+
+def apply_no_optimizer_resume_patch():
+    """
+    Monkey-patch HF Trainer's deepspeed_load_checkpoint to skip optim/scheduler
+    states on resume. Used by the --no-load-optimizer flag.
+
+    After patching, resume only loads model weight shards from
+    `global_step*/zero_pp_rank_*_model_states.pt`. DS engine then calls
+    `optimizer._restore_from_bit16_weights()` to init fp32 masters from bf16
+    weights — momentum/variance start at zero. Idempotent.
+    """
+    from transformers.integrations import deepspeed as hf_ds
+
+    if getattr(hf_ds, "_sc_no_opt_patched", False):
+        return
+
+    def patched(engine, checkpoint_path, load_module_strict=True):
+        import glob
+        if not sorted(glob.glob(f"{checkpoint_path}/global_step*")):
+            raise ValueError(f"Can't find a valid checkpoint at {checkpoint_path}")
+        load_path, _ = engine.load_checkpoint(
+            checkpoint_path,
+            load_module_strict=load_module_strict,
+            load_optimizer_states=False,
+            load_lr_scheduler_states=False,
+        )
+        if load_path is None:
+            raise ValueError(f"[deepspeed] failed to resume from {checkpoint_path}")
+
+    hf_ds.deepspeed_load_checkpoint = patched
+
+    # 关键：trainer.py 在 import 时已经把原函数绑定到了本地名字上
+    # （from .integrations.deepspeed import deepspeed_load_checkpoint）
+    # 必须同时替换 trainer 模块里的那份引用，否则 patch 不生效
+    import transformers.trainer as _trainer_mod
+    _trainer_mod.deepspeed_load_checkpoint = patched
+
+    hf_ds._sc_no_opt_patched = True
+    return True

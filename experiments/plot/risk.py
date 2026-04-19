@@ -6,6 +6,8 @@ import numpy as np
 from typing import Dict, List, Tuple, Optional
 import matplotlib.pyplot as plt
 
+from ._style import FIGSIZE, apply_defaults, savefig
+
 
 def calculate_risk(
     checkpoint_path: str,
@@ -263,7 +265,7 @@ def find_equivalent_frequent_interval(
 
 def plot_risk(
     risk_per_step: np.ndarray,
-    figsize: tuple = (20, 6),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
     save_path: Optional[str] = None
 ):
@@ -276,6 +278,7 @@ def plot_risk(
         show_plot: Whether to display the plot
         save_path: Path to save the figure (optional)
     """
+    apply_defaults()
     # Find max and valleys first for plotting
     max_risk = np.max(risk_per_step)
     max_step = np.argmax(risk_per_step)
@@ -302,12 +305,12 @@ def plot_risk(
     #     valley_risks = [v[1] for v in valleys_sorted]
     #     plt.scatter(valley_steps, valley_risks, color='blue', s=80, zorder=5, marker='v', label='Valleys')
 
-    # plt.xlabel("Steps", fontsize=20)
-    # plt.ylabel("Risk (weighted avg steps since last ckpt)", fontsize=20)
-    # plt.xticks(fontsize=16)
-    # plt.yticks(fontsize=16)
+    # plt.xlabel("Steps")
+    # plt.ylabel("Risk (weighted avg steps since last ckpt)")
+    # plt.xticks()
+    # plt.yticks()
     # plt.grid(True, alpha=0.5)
-    # plt.legend(fontsize=14)
+    # plt.legend()
     # plt.tight_layout()
 
     if save_path:
@@ -340,7 +343,7 @@ def plot_multi_risk(
     weight_tie: bool = True,
     full_ckpt_interval: int = 100,
     colors: Optional[List[str]] = None,
-    figsize: tuple = (20, 12),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
     save_path: Optional[str] = None,
     title: Optional[str] = None,
@@ -367,6 +370,7 @@ def plot_multi_risk(
     Returns:
         Dict with risk arrays and statistics for each input
     """
+    apply_defaults()
     if len(checkpoint_paths) != len(labels):
         raise ValueError("checkpoint_paths and labels must have the same length")
 
@@ -449,8 +453,7 @@ def plot_multi_risk(
     #         xy=(data['max_step'], data['max_risk']),
     #         xytext=(10, 10 + idx * 15),
     #         textcoords='offset points',
-    #         fontsize=12,
-    #         color=dark_color,
+    #         #         color=dark_color,
     #         bbox=dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.7, edgecolor=color)
     #     )
 
@@ -477,7 +480,6 @@ def plot_multi_risk(
             xy=(data['max_step'], data['max_risk']),
             xytext=(15, 20),
             textcoords='offset points',
-            fontsize=25,
             fontweight='bold',
             color=dark_color,
             bbox=dict(boxstyle='round,pad=0.4', facecolor='#FFFACD', alpha=0.95,
@@ -485,17 +487,17 @@ def plot_multi_risk(
         )
 
     # Plot formatting
-    plt.xlabel("Steps", fontsize=28, fontweight='bold')
-    plt.ylabel("Staleness (weighted avg steps since last ckpt)", fontsize=22, fontweight='bold')
-    plt.xticks(fontsize=28)
-    plt.yticks(fontsize=28)
+    plt.xlabel("Steps", fontweight='bold')
+    plt.ylabel("Staleness (weighted avg steps since last ckpt)", fontweight='bold')
+    plt.xticks()
+    plt.yticks()
     plt.grid(True, alpha=0.4, linestyle='--')
-    plt.legend(fontsize=20, loc='upper right', framealpha=0.92, markerscale=1.5, borderpad=1.5)
+    plt.legend(loc='upper right', framealpha=0.92, markerscale=1.5, borderpad=1.5)
 
     if title:
-        plt.title(title, fontsize=25, fontweight='bold')
+        plt.title(title, fontweight='bold')
     else:
-        plt.title(" ", fontsize=25, fontweight='bold',pad=30)
+        plt.title(" ", fontweight='bold',pad=30)
 
     plt.tight_layout()
 
@@ -582,7 +584,7 @@ def threshold_risk_analysis(
     metric: str = "max",  # "max" or "mean"
     layer_weights: Optional[Dict[str, float]] = None,
     weight_tie: bool = True,
-    figsize: tuple = (14, 8),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
     save_path: Optional[str] = None
 ) -> Dict:
@@ -606,6 +608,7 @@ def threshold_risk_analysis(
     Returns:
         Dict with analysis results
     """
+    apply_defaults()
     # Load data
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -725,7 +728,6 @@ def threshold_risk_analysis(
                      xy=(thr, risk),
                      xytext=(5, 5),
                      textcoords='offset points',
-                     fontsize=8,
                      alpha=0.7)
 
     # Mark knee point (larger, different color)
@@ -739,8 +741,8 @@ def threshold_risk_analysis(
     # Mark min point
     min_idx = np.argmin(y_values)
 
-    ax1.set_xlabel("Threshold", fontsize=18)
-    ax1.set_ylabel(y_label, fontsize=18, color='b')
+    ax1.set_xlabel("Threshold")
+    ax1.set_ylabel(y_label, color='b')
     ax1.tick_params(axis='both', labelsize=14)
     ax1.tick_params(axis='y', labelcolor='b')
     ax1.grid(True, alpha=0.5)
@@ -759,15 +761,15 @@ def threshold_risk_analysis(
         ax2.semilogx(thresholds, ckpt_counts, 'g--', linewidth=1.5, alpha=0.7, label='Total Checkpoints')
     else:
         ax2.plot(thresholds, ckpt_counts, 'g--', linewidth=1.5, alpha=0.7, label='Total Checkpoints')
-    ax2.set_ylabel("Total Checkpoints", fontsize=18, color='g')
+    ax2.set_ylabel("Total Checkpoints", color='g')
     ax2.tick_params(axis='y', labelcolor='g', labelsize=14)
 
     # Combined legend
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right', fontsize=12)
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right')
 
-    plt.title(f"Threshold vs {y_label} Analysis", fontsize=20)
+    plt.title(f"Threshold vs {y_label} Analysis")
     plt.tight_layout()
 
     if save_path:
@@ -822,7 +824,7 @@ def threshold_risk_analysis_from_cumsum(
     metric: str = "max",
     layer_weights: Optional[Dict[str, float]] = None,
     weight_tie: bool = True,
-    figsize: tuple = (14, 8),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
     save_path: Optional[str] = None
 ) -> Dict:
@@ -849,6 +851,7 @@ def threshold_risk_analysis_from_cumsum(
     Returns:
         Dict with analysis results
     """
+    apply_defaults()
     # Load cumsum data
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -953,7 +956,6 @@ def threshold_risk_analysis_from_cumsum(
                      xy=(thr, risk),
                      xytext=(5, 5),
                      textcoords='offset points',
-                     fontsize=8,
                      alpha=0.7)
 
     ax1.scatter([knee_threshold], [knee_risk], color='red', s=200, zorder=6,
@@ -963,8 +965,8 @@ def threshold_risk_analysis_from_cumsum(
     max_idx = np.argmax(y_values)
     min_idx = np.argmin(y_values)
 
-    ax1.set_xlabel("Threshold", fontsize=18)
-    ax1.set_ylabel(y_label, fontsize=18, color='b')
+    ax1.set_xlabel("Threshold")
+    ax1.set_ylabel(y_label, color='b')
     ax1.tick_params(axis='both', labelsize=14)
     ax1.tick_params(axis='y', labelcolor='b')
     ax1.grid(True, alpha=0.5)
@@ -982,14 +984,14 @@ def threshold_risk_analysis_from_cumsum(
         ax2.semilogx(thresholds, ckpt_counts, 'g--', linewidth=1.5, alpha=0.7, label='Total Checkpoints')
     else:
         ax2.plot(thresholds, ckpt_counts, 'g--', linewidth=1.5, alpha=0.7, label='Total Checkpoints')
-    ax2.set_ylabel("Total Checkpoints", fontsize=18, color='g')
+    ax2.set_ylabel("Total Checkpoints", color='g')
     ax2.tick_params(axis='y', labelcolor='g', labelsize=14)
 
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right', fontsize=12)
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper right')
 
-    plt.title(f"Threshold vs {y_label} Analysis (from cumsum)", fontsize=20)
+    plt.title(f"Threshold vs {y_label} Analysis (from cumsum)")
     plt.tight_layout()
 
     if save_path:

@@ -2,9 +2,12 @@
 Per-step relative update plotting module.
 """
 import json
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import Optional
+from typing import Optional, Union
+
+from ._style import FIGSIZE, apply_defaults, style_override, savefig
 
 
 def is_special_layer(j: int, num_of_layers: int, weight_tie: bool) -> bool:
@@ -44,11 +47,13 @@ def plot_relative_update(
     weight_tie: bool = False,
     start_step: int = 1,
     save_output: bool = True,
-    figsize: tuple = (24, 10),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
     plot_A: bool = False,
     plot_B: bool = False,
-    threshold_path: Optional[str] = None
+    threshold_path: Optional[str] = None,
+    rc_overrides: Optional[dict] = None,
+    save: Optional[Union[str, Path]] = None,
 ) -> np.ndarray:
     """
     Plot per-step relative update.
@@ -68,6 +73,7 @@ def plot_relative_update(
     Returns:
         update: Per-step relative update array
     """
+    apply_defaults()
     # Read JSON files
     update_path = f"{base_path}/logs/mean_weight.jsonl"
     weight_path = f"{base_path}/logs/layer_update_mag.jsonl"
@@ -128,21 +134,19 @@ def plot_relative_update(
                     xy=(x_values[-1], col_values[-1]),
                     xytext=(5, 0),
                     textcoords='offset points',
-                    fontsize=14,
                     fontweight='bold',
                     color=line.get_color(),
                     va='center'
                 )
-        plt.xlabel("Steps", fontsize=30)
-        plt.ylabel("Mean Weight", fontsize=30)
-        plt.xticks(fontsize=25)
-        plt.yticks(fontsize=25)
+        plt.xlabel("Steps")
+        plt.ylabel("Mean Weight")
+        plt.xticks()
+        plt.yticks()
         plt.grid(True)
         leg_A = plt.legend(
             loc="center left",
             bbox_to_anchor=(1.02, 0.5),
             ncol=1,
-            fontsize=16,
             title="Legend",
             title_fontsize="large",
             frameon=True,
@@ -175,7 +179,6 @@ def plot_relative_update(
                 xy=(x_values[-1], col_values[-1]),
                 xytext=(5, 0),
                 textcoords='offset points',
-                fontsize=14,
                 fontweight='bold',
                 color=line.get_color(),
                 va='center'
@@ -194,7 +197,6 @@ def plot_relative_update(
             xy=(x_values[-1], threshold_slice[-1]),
             xytext=(5, 0),
             textcoords='offset points',
-            fontsize=14,
             fontweight='bold',
             color='red',
             va='center'
@@ -203,17 +205,16 @@ def plot_relative_update(
     # 给y轴设置一个上限
     y_max = 0.01
     plt.ylim(top=y_max)
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("Per-step Relative Update", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("Per-step Relative Update")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
 
     leg = plt.legend(
         loc="center left",
         bbox_to_anchor=(1.02, 0.5),
         ncol=1,
-        fontsize=16,
         title="Legend",
         title_fontsize="large",
         frameon=True,
@@ -225,6 +226,7 @@ def plot_relative_update(
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 

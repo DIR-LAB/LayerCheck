@@ -2,9 +2,12 @@
 Threshold reset analysis and plotting module.
 """
 import json
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Union
+
+from ._style import FIGSIZE, apply_defaults, savefig
 
 
 def is_special_layer(j: int, num_of_layers: int, weight_tie: bool) -> bool:
@@ -43,8 +46,9 @@ def load_and_cumsum_with_threshold_reset(
     num_of_layers: int,
     threshold: float,
     weight_tie: bool = True,
-    figsize: tuple = (20, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[List[int]]]:
     """
     Read JSON file, compute cumulative sum with threshold reset.
@@ -65,6 +69,7 @@ def load_and_cumsum_with_threshold_reset(
         reset_count: Reset count for each column
         reset_steps: List of reset steps for each column
     """
+    apply_defaults()
     # Read JSON file (original data)
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -179,16 +184,15 @@ def load_and_cumsum_with_threshold_reset(
                 xy=(x_values[-1], col_values[-1]),
                 xytext=(5, 0),
                 textcoords='offset points',
-                fontsize=14,
                 fontweight='bold',
                 color=line.get_color(),
                 va='center'
             )
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("U = cumsum (with Threshold Reset)", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("U = cumsum (with Threshold Reset)")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
     plt.plot(x_values, [threshold]*len(x_values), color='r', linestyle='--', linewidth=2, alpha=0.7, label=f'Threshold={threshold}')
 
@@ -196,7 +200,6 @@ def load_and_cumsum_with_threshold_reset(
         loc="upper left",
         bbox_to_anchor=(1.02, 1),
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
         borderaxespad=0,
@@ -209,6 +212,7 @@ def load_and_cumsum_with_threshold_reset(
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 
@@ -247,8 +251,9 @@ def plot_cumsum_json_with_threshold(
     num_of_layers: int,
     threshold: float,
     weight_tie: bool = True,
-    figsize: tuple = (20, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ) -> Tuple[np.ndarray, np.ndarray, List[List[int]]]:
     """
     Read JSON file with already processed cumsum data and plot directly.
@@ -269,6 +274,7 @@ def plot_cumsum_json_with_threshold(
         reset_count: Reset count for each column
         reset_steps: List of reset steps for each column
     """
+    apply_defaults()
     # Read JSON file
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -314,16 +320,15 @@ def plot_cumsum_json_with_threshold(
                 xy=(x_values[-1], col_values[-1]),
                 xytext=(5, 0),
                 textcoords='offset points',
-                fontsize=14,
                 fontweight='bold',
                 color=line.get_color(),
                 va='center'
             )
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("U = cumsum (with Threshold Reset)", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("U = cumsum (with Threshold Reset)")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
     plt.plot(x_values, [threshold]*len(x_values), color='r', linestyle='--', linewidth=2, alpha=0.7, label=f'Threshold={threshold}')
 
@@ -331,7 +336,6 @@ def plot_cumsum_json_with_threshold(
         loc="upper left",
         bbox_to_anchor=(1.02, 1),
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
         borderaxespad=0,
@@ -344,6 +348,7 @@ def plot_cumsum_json_with_threshold(
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 
@@ -376,9 +381,10 @@ def plot_cumsum_with_new_threshold(
     num_of_layers: int,
     new_threshold: float,
     weight_tie: bool = True,
-    figsize: tuple = (20, 10),
+    figsize: tuple = FIGSIZE["double"],
     show_plot: bool = True,
-    output_json_path: Optional[str] = None
+    save: Optional[Union[str, Path]] = None,
+    output_json_path: Optional[str] = None,
 ) -> Tuple[np.ndarray, np.ndarray, List[List[int]]]:
     """
     Read cumsum data (already with threshold resets), recover delta,
@@ -398,6 +404,7 @@ def plot_cumsum_with_new_threshold(
         reset_count: Reset count for each column
         reset_steps: List of reset steps for each column
     """
+    apply_defaults()
     # Read cumsum data
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -494,16 +501,15 @@ def plot_cumsum_with_new_threshold(
                 xy=(x_values[-1], col_values[-1]),
                 xytext=(5, 0),
                 textcoords='offset points',
-                fontsize=14,
                 fontweight='bold',
                 color=line.get_color(),
                 va='center'
             )
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("U = cumsum (with Threshold Reset)", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("U = cumsum (with Threshold Reset)")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
     plt.plot(x_values, [new_threshold]*len(x_values), color='r', linestyle='--', linewidth=2, alpha=0.7, label=f'Threshold={new_threshold}')
 
@@ -511,7 +517,6 @@ def plot_cumsum_with_new_threshold(
         loc="upper left",
         bbox_to_anchor=(1.02, 1),
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
         borderaxespad=0,
@@ -524,6 +529,7 @@ def plot_cumsum_with_new_threshold(
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 
@@ -569,8 +575,9 @@ def plot_per_step_delta(
     num_of_layers: int,
     weight_tie: bool = True,
     start_step: int = 0,
-    figsize: tuple = (24, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ) -> np.ndarray:
     """
     Plot per-step delta updates (recovered from cumsum with resets).
@@ -586,6 +593,7 @@ def plot_per_step_delta(
     Returns:
         delta_data: Recovered per-step delta
     """
+    apply_defaults()
     # Load data
     rows = []
     with open(json_path, "r", encoding="utf-8") as f:
@@ -615,22 +623,22 @@ def plot_per_step_delta(
         if is_spec:
             special_indices.append(j)
             plt.annotate(lbl, xy=(x_values[0], col_values[0]),
-                        xytext=(5, 0), textcoords='offset points',
-                        fontsize=14, fontweight='bold', color=line.get_color(), va='center')
+                        xytext=(5, 0), textcoords='offset points', fontweight='bold', color=line.get_color(), va='center')
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("Per-step Delta Update", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("Per-step Delta Update")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
 
-    leg = plt.legend(loc="upper left", bbox_to_anchor=(1.02, 1), ncol=2, fontsize=18,
+    leg = plt.legend(loc="upper left", bbox_to_anchor=(1.02, 1), ncol=2,
                      title="Legend", title_fontsize="large", frameon=True)
     for idx, text in enumerate(leg.get_texts()):
         if idx in special_indices:
             text.set_fontweight('bold')
 
     plt.tight_layout()
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 

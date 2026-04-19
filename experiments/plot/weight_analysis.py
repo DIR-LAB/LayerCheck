@@ -2,9 +2,12 @@
 Weight analysis and plotting module.
 """
 import json
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import Optional
+from typing import Optional, Union
+
+from ._style import FIGSIZE, apply_defaults, savefig
 
 
 def get_layer_label(j: int, num_of_layers: int, weight_tie: bool) -> str:
@@ -23,8 +26,9 @@ def plot_layer_weight_max(
     file_path: str,
     num_of_layers: int,
     weight_tie: bool = True,
-    figsize: tuple = (20, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ):
     """
     Plot layer weight max values over steps.
@@ -36,6 +40,7 @@ def plot_layer_weight_max(
         figsize: Figure size
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     with open(file_path, "r") as f:
         lines = f.readlines()
 
@@ -50,22 +55,22 @@ def plot_layer_weight_max(
         lbl = get_layer_label(j, num_of_layers, weight_tie)
         plt.plot(x_values, col_values, alpha=0.5, linewidth=1.5, label=lbl)
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("Value", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("Value")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
 
     plt.legend(
         loc="upper right",
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
     )
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()
 
@@ -74,8 +79,9 @@ def plot_updates_cumsum_squared(
     file_path: str,
     num_of_layers: int,
     weight_tie: bool = True,
-    figsize: tuple = (20, 10),
-    show_plot: bool = True
+    figsize: tuple = FIGSIZE["double"],
+    show_plot: bool = True,
+    save: Optional[Union[str, Path]] = None,
 ):
     """
     Plot cumulative sum of squared differences of updates.
@@ -90,6 +96,7 @@ def plot_updates_cumsum_squared(
         figsize: Figure size
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     with open(file_path, "r") as f:
         lines = f.readlines()
 
@@ -127,21 +134,21 @@ def plot_updates_cumsum_squared(
         lbl = get_layer_label(j, num_of_layers, weight_tie)
         plt.plot(x_values, col_values, alpha=0.5, linewidth=1.5, label=lbl)
 
-    plt.xlabel("Steps", fontsize=30)
-    plt.ylabel("Value", fontsize=30)
-    plt.xticks(fontsize=25)
-    plt.yticks(fontsize=25)
+    plt.xlabel("Steps")
+    plt.ylabel("Value")
+    plt.xticks()
+    plt.yticks()
     plt.grid(True)
 
     plt.legend(
         loc="upper right",
         ncol=2,
-        fontsize=18,
         title="Legend",
         title_fontsize="large",
     )
 
     plt.tight_layout()
 
+    savefig(plt.gcf(), save)
     if show_plot:
         plt.show()

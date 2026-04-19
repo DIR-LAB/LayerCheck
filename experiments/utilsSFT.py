@@ -3,6 +3,12 @@ from enum import Enum
 
 import torch
 from datasets import DatasetDict, load_dataset, load_from_disk
+
+# Allow overriding HF datasets `num_proc` via env var. On clusters with tight
+# per-user process limits (e.g. RCCS qc-a100 with ulimit -u=512), hardcoding
+# num_proc=32 on every rank explodes (8 ranks * 32 = 256 workers just for
+# dataset prep). Set HF_MAP_NUM_PROC=2 or 4 there.
+HF_MAP_NUM_PROC = int(os.environ.get("HF_MAP_NUM_PROC", "32"))
 from datasets.builder import DatasetGenerationError
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig
@@ -153,7 +159,7 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
             preprocess,
             batched=True,
             remove_columns=columns_before_chat,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
         )
 
     # 3. tokenize 成 input_ids
@@ -172,7 +178,7 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
         tokenize_function,
         batched=True,
         remove_columns=columns_before_tokenize,
-        num_proc=32,
+        num_proc=HF_MAP_NUM_PROC,
     )
 
     def is_non_empty(example):
@@ -191,7 +197,7 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
         # 没有 attention_mask 也允许，但只要至少有 token
         return True
 
-    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=32)
+    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC)
 
     train_data = raw_datasets["train"]
     valid_data = raw_datasets.get("test", None)
@@ -557,7 +563,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
         raw_datasets = raw_datasets.map(
             format_openthoughts,
             remove_columns=columns_to_remove,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Formatting OpenThoughts conversations"
         )
         print("Converted conversations format to messages format")
@@ -587,7 +593,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
             preprocess,
             batched=True,
             remove_columns=columns_before_chat,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Applying chat template"
         )
         print("Applied chat template")
@@ -609,7 +615,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
             concat_messages,
             batched=True,
             remove_columns=columns_before,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Concatenating messages"
         )
         print("Concatenated messages without chat template")
@@ -629,7 +635,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
         tokenize_function,
         batched=True,
         remove_columns=columns_before_tokenize,
-        num_proc=32,
+        num_proc=HF_MAP_NUM_PROC,
         desc="Tokenizing"
     )
     
@@ -647,7 +653,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
             return any(x == 1 for x in example["attention_mask"])
         return True
     
-    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=32, desc="Filtering empty samples")
+    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC, desc="Filtering empty samples")
     
     # 6. 分割训练集和验证集
     train_data = raw_datasets["train"]
@@ -785,7 +791,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
         raw_datasets = raw_datasets.map(
             format_medqa,
             remove_columns=columns_to_remove,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Formatting MedQA data"
         )
         print("Converted MedQA format to messages format")
@@ -814,7 +820,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
             preprocess,
             batched=True,
             remove_columns=columns_before_chat,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Applying chat template"
         )
         print("Applied chat template")
@@ -836,7 +842,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
             concat_messages,
             batched=True,
             remove_columns=columns_before,
-            num_proc=32,
+            num_proc=HF_MAP_NUM_PROC,
             desc="Concatenating messages"
         )
         print("Concatenated messages without chat template")
@@ -856,7 +862,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
         tokenize_function,
         batched=True,
         remove_columns=columns_before_tokenize,
-        num_proc=32,
+        num_proc=HF_MAP_NUM_PROC,
         desc="Tokenizing"
     )
     
@@ -874,7 +880,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
             return any(x == 1 for x in example["attention_mask"])
         return True
     
-    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=32, desc="Filtering empty samples")
+    raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC, desc="Filtering empty samples")
     
     # 6. 分割训练集和验证集
     train_data = raw_datasets["train"]

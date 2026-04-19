@@ -36,6 +36,7 @@ logging:
   save_steps: 10000
   eval_strategy: steps
   eval_steps: 10000
+  # report_to: wandb
   report_to: none
 
 runtime:

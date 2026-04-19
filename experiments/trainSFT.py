@@ -13,6 +13,12 @@ import re
 from transformers import HfArgumentParser, TrainingArguments, set_seed, DataCollatorForLanguageModeling, TrainerCallback
 from trl import SFTTrainer, SFTConfig
 import torch
+
+# ---- CUDA determinism: must be set before any CUDA op ----
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+torch.use_deterministic_algorithms(True)
+torch.backends.cudnn.deterministic = True
+torch.backends.cudnn.benchmark = False
 from torch.optim import AdamW
 from torch import nn  # Also needed for nn.Module type hint
 from collections import defaultdict
@@ -180,6 +186,11 @@ class ModelArguments:
     max_steps_without_checkpoint: Optional[int] = field(
         default=250,
         metadata={"help": "强制 checkpoint 间隔：每层最大允许不保存的步数"},
+    )
+    no_load_optimizer: Optional[bool] = field(
+        default=False,
+        metadata={"help": "Resume 时跳过 optimizer / scheduler states，"
+                          "DS 用 bf16 权重重建 optimizer（momentum/variance=0）"},
     )
 
     # ==================== Logging Configuration ====================
@@ -585,10 +596,10 @@ def main(model_args, data_args, training_args):
 
     trainer = Trainer(
         model=model,
-        # tokenizer=tokenizer,
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
-        tokenizer=tokenizer,
+        # HF Trainer renamed `tokenizer` -> `processing_class` in transformers 4.46+
+        processing_class=tokenizer,
         # optimizers=(optimizer, None),
         optimizers=(optimizer, None),
         callbacks=[
@@ -711,6 +722,55 @@ def main(model_args, data_args, training_args):
 
     load_timer_cb = CheckpointLoadTimerCallback(train_call_start, _PROGRAM_START)
     trainer.add_callback(load_timer_cb)
+
+    if model_args.no_load_optimizer and checkpoint is not None:
+        from streamingcheck.integration.ds_patch import apply_no_optimizer_resume_patch
+        apply_no_optimizer_resume_patch()
+        if not dist.is_initialized() or dist.get_rank() == 0:
+            print("[no-opt-resume] skip optim/scheduler states; AdamX starts fresh.")
+
+    # ---- probe: dump optimizer state on first step (any resume) ----
+    if checkpoint is not None:
+        _probe_tag = "noopt" if model_args.no_load_optimizer else "normal"
+        class _OptimProbe(TrainerCallback):
+            _fired = False
+            def on_step_begin(self, args, state, control, **kwargs):
+                if self._fired:
+                    return
+                self._fired = True
+                if dist.is_initialized() and dist.get_rank() != 0:
+                    return
+                engine = getattr(trainer, "deepspeed", None)
+                if engine is None:
+                    print(f"[optim-probe:{_probe_tag}] no trainer.deepspeed, skipping")
+                    return
+                zero_opt = getattr(engine, "optimizer", None)
+                if zero_opt is None:
+                    print(f"[optim-probe:{_probe_tag}] no engine.optimizer, skipping")
+                    return
+                inner_opt = getattr(zero_opt, "optimizer", zero_opt)
+                st = inner_opt.state
+                pids = list(st.keys())[:3]
+                print(f"[optim-probe:{_probe_tag}] step={state.global_step}, "
+                      f"optimizer={type(inner_opt).__name__}, "
+                      f"num_param_states={len(st)}, showing first {len(pids)}")
+                for pid in pids:
+                    s = st[pid]
+                    print(f"  param {pid}: keys={list(s.keys())}")
+                    for k in ("exp_avg", "exp_avg_sq"):
+                        if k in s:
+                            t = s[k]
+                            if isinstance(t, torch.Tensor):
+                                t = t.float()
+                                print(f"    {k}: shape={t.shape}, "
+                                      f"abs_max={t.abs().max():.6e}, "
+                                      f"mean={t.mean():.6e}, "
+                                      f"num_zeros={int((t == 0).sum())}/{t.numel()}")
+                            else:
+                                print(f"    {k}: {t}")
+                    if "step" in s:
+                        print(f"    step: {s['step']}")
+        trainer.add_callback(_OptimProbe())
 
     trainer.train(resume_from_checkpoint=checkpoint)
 

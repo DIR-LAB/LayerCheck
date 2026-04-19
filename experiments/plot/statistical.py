@@ -5,6 +5,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from typing import Dict, Optional, List
 
+from ._style import FIGSIZE, apply_defaults, savefig
+
 
 def plot_training_time(
     labels: List[str],
@@ -12,7 +14,7 @@ def plot_training_time(
     bar_colors: Optional[Dict[str, str]] = None,
     hatches: Optional[Dict[str, str]] = None,
     y_cap: float = 100,
-    figsize: tuple = (14, 7),
+    figsize: tuple = FIGSIZE["double"],
     save_path: Optional[str] = None,
     show_plot: bool = True
 ):
@@ -29,6 +31,7 @@ def plot_training_time(
         save_path: Path to save the figure (optional)
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     if bar_colors is None:
         bar_colors = {
             "Net Training Time": "gray",
@@ -81,19 +84,18 @@ def plot_training_time(
                 f"{v:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=19,
                 weight="bold"
             )
 
-    ax.set_ylabel("Training Time (minutes)", fontsize=22)
+    ax.set_ylabel("Training Time (minutes)")
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=22)
+    ax.set_xticklabels(labels)
     ax.set_ylim(0, ymax)
     ax.tick_params(axis="y", labelsize=18)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
 
     ax.legend(
-        ncol=2, fontsize=18,
+        ncol=2,
         handlelength=1.2, handleheight=0.8,
         borderpad=0.3, labelspacing=0.3,
         columnspacing=0.8, loc="upper left"
@@ -113,7 +115,7 @@ def plot_total_checkpoint_size(
     series: Dict[str, np.ndarray],
     colors: Optional[Dict[str, str]] = None,
     ymax: float = 5000,
-    figsize: tuple = (10, 5),
+    figsize: tuple = FIGSIZE["single"],
     save_path: Optional[str] = None,
     show_plot: bool = True
 ):
@@ -129,6 +131,7 @@ def plot_total_checkpoint_size(
         save_path: Path to save the figure (optional)
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     if colors is None:
         colors = {
             "Default": "#4f81bd",
@@ -161,7 +164,6 @@ def plot_total_checkpoint_size(
                     f"{v:.0f}",
                     ha="center",
                     va="bottom",
-                    fontsize=16,
                     weight="bold"
                 )
             else:
@@ -171,19 +173,17 @@ def plot_total_checkpoint_size(
                     f"{v:.0f}",
                     ha="center",
                     va="bottom",
-                    fontsize=16,
                     weight="bold"
                 )
 
     ax.set_ylim(0, ymax)
-    ax.set_ylabel("Total Checkpoint Size (GB)", fontsize=20)
-    ax.set_xlabel("Model", fontsize=20)
+    ax.set_ylabel("Total Checkpoint Size (GB)")
+    ax.set_xlabel("Model")
     ax.set_xticks(x)
-    ax.set_xticklabels(models, fontsize=20)
+    ax.set_xticklabels(models)
     ax.tick_params(axis="y", labelsize=16)
     ax.legend(
         loc="upper right",
-        fontsize=13,
         handlelength=1.2,
         handleheight=0.8,
         borderpad=0.3,
@@ -204,7 +204,7 @@ def plot_avg_checkpoint_size(
     series: Dict[str, np.ndarray],
     colors: Optional[Dict[str, str]] = None,
     ymax: float = 20,
-    figsize: tuple = (10, 5),
+    figsize: tuple = FIGSIZE["single"],
     save_path: Optional[str] = None,
     show_plot: bool = True
 ):
@@ -220,6 +220,7 @@ def plot_avg_checkpoint_size(
         save_path: Path to save the figure (optional)
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     if colors is None:
         colors = {
             "Default": "#4f81bd",
@@ -247,27 +248,25 @@ def plot_avg_checkpoint_size(
                     rect.get_x() + rect.get_width()/2.,
                     ymax + 0.3, f"{v:.2f}",
                     ha="center", va="bottom",
-                    fontsize=16,
                     weight="bold"
                 )
             else:
                 ax.text(
                     rect.get_x() + rect.get_width()/2.,
                     disp + 0.3, f"{v:.2f}",
-                    ha="center", va="bottom", fontsize=16,
+                    ha="center", va="bottom",
                     weight="bold"
                 )
 
     ax.set_ylim(0, ymax)
-    ax.set_ylabel("Average Single Checkpoint Size (GB)", fontsize=17)
-    ax.set_xlabel("Model", fontsize=20)
+    ax.set_ylabel("Average Single Checkpoint Size (GB)")
+    ax.set_xlabel("Model")
     ax.set_xticks(x)
-    ax.set_xticklabels(models, fontsize=20)
+    ax.set_xticklabels(models)
     ax.tick_params(axis="y", labelsize=16)
 
     ax.legend(
         loc="upper right",
-        fontsize=13,
         handlelength=1.2,
         handleheight=0.8,
         borderpad=0.3,
@@ -288,7 +287,7 @@ def plot_recovery_time(
     t_extra: np.ndarray,
     t_loading: np.ndarray,
     t_retrain: np.ndarray,
-    figsize: tuple = (6, 3.6),
+    figsize: tuple = FIGSIZE["single"],
     save_path: Optional[str] = None,
     show_plot: bool = True
 ):
@@ -304,6 +303,7 @@ def plot_recovery_time(
         save_path: Path to save the figure (optional)
         show_plot: Whether to display the plot
     """
+    apply_defaults()
     x = np.arange(len(methods))
     width = 0.6
 
@@ -319,7 +319,7 @@ def plot_recovery_time(
     totals = t_extra + t_loading + t_retrain
     for xi, total in zip(x, totals):
         ax.text(xi, total + max(1e-6, 0.01*totals.max() if totals.max() > 0 else 0.1),
-                f"{total:.1f}s", ha="center", va="bottom", fontsize=9)
+                f"{total:.1f}s", ha="center", va="bottom")
 
     ax.set_xticks(x)
     ax.set_xticklabels(methods)
@@ -327,7 +327,7 @@ def plot_recovery_time(
     ax.set_title("Recovery time decomposition on Qwen2.5-7B")
     ax.set_ylim(0, (totals.max()*1.15 if totals.max() > 0 else 1.0))
 
-    leg = ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.18), frameon=False, fontsize=9)
+    leg = ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.18), frameon=False)
 
     ax.grid(axis="y", linestyle="--", linewidth=0.6, alpha=0.6)
     plt.tight_layout()

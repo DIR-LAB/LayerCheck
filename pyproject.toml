@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamingcheck"
+version = "0.1.0"
+description = "Layer-selective checkpointing for LLM training with per-layer update-magnitude monitoring."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Minqiu Sun", email = "xfwsmq@gmail.com" }]
+
+# Pinned to Python 3.11 because the flash-attn prebuilt wheel below is a cp311
+# wheel (no cp312 build available from the upstream prebuild repo).
+requires-python = ">=3.11,<3.12"
+
+# Core dependencies — versions pinned to the `Tian` conda env that was used
+# successfully throughout 2025. Do not relax these without a specific reason:
+# HF transformers 5.x / trl 1.x / datasets 4.x (the next major versions) have
+# breaking changes around the Trainer API and multiprocess dataset workers
+# that broke this codebase during setup.
+dependencies = [
+    # Deep learning core — torch 2.9.0 built for CUDA 12.8, forward-compatible
+    # with CUDA 12.9 drivers on RCCS. Sourced from the PyTorch cu128 index
+    # (see [tool.uv.sources] below).
+    "torch==2.9.0",
+    "torchvision==0.24.0",
+    "torchaudio==2.9.0",
+    "triton==3.5.0",
+
+    # Flash attention — prebuilt wheel for torch 2.9 + cu128 + cp311 + linux_x86_64.
+    # Not on PyPI; sourced from the community prebuild repo that tracks recent
+    # torch/cuda combos: https://github.com/mjun0812/flash-attention-prebuild-wheels
+    # Installing the PyPI `flash-attn` package triggers a from-source build that
+    # fails on CUDA version mismatch, so we use a direct URL here.
+    "flash_attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.7.0/flash_attn-2.8.3+cu128torch2.9-cp311-cp311-linux_x86_64.whl",
+
+    # HuggingFace stack — pinned to last-known-good versions
+    "transformers==4.51.3",
+    "accelerate==1.6.0",
+    "trl==0.17.0",
+    "datasets==3.5.1",
+    "safetensors==0.5.2",
+    "tokenizers==0.21.1",
+    "huggingface_hub==0.34.4",
+    "peft==0.17.0",
+
+    # DeepSpeed ZeRO-3 — 0.17.x. Avoid 0.18.x which adds a triton-inference
+    # import-time path that spawns background threads.
+    "deepspeed==0.17.4",
+
+    # Quantization and efficient kernels (always installed; cheap)
+    "bitsandbytes==0.47.0",
+
+    # Utilities used directly in code
+    "numpy==1.26.4",
+    "matplotlib==3.10.6",
+    "packaging==24.1",
+    "pyyaml==6.0.1",
+    "tqdm==4.67.1",           # bumped from Tian's 4.66.5 to match LLMTailor's own pin (patch diff, no behavior change)
+    "sentencepiece==0.2.1",
+    "protobuf==5.29.2",
+    "scipy==1.14.0",
+
+    # Experiment tracking
+    "wandb==0.19.1",
+
+    # LLMTailor submodule (checked out under ./LLMTailor). Resolved as a local
+    # editable path via [tool.uv.sources] below, so `uv pip install -e .` picks
+    # up the submodule automatically — no separate install step needed.
+    "llmtailor",
+]
+
+[project.optional-dependencies]
+# Evaluation notebook (experiments/Evaluation.ipynb)
+eval = ["lm_eval"]
+
+# Unsloth fast finetuning (optional branch in utilsSFT.py)
+unsloth = ["unsloth"]
+
+# Dev tools
+dev = ["black", "isort", "ipykernel", "jupyter"]
+
+[project.urls]
+repository = "https://github.com/DIR-LAB/streamingcheck"
+
+# ---- uv configuration ----
+# Force torch/torchvision/torchaudio to be resolved from the PyTorch CUDA 12.8
+# index (not PyPI). Point `llmtailor` at the local submodule so one install
+# command covers everything.
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
+llmtailor = { path = "LLMTailor", editable = true }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+streamingcheck = ["py.typed"]
