@@ -9,7 +9,13 @@ from datasets import DatasetDict, load_dataset, load_from_disk
 # num_proc=32 on every rank explodes (8 ranks * 32 = 256 workers just for
 # dataset prep). Set HF_MAP_NUM_PROC=2 or 4 there.
 HF_MAP_NUM_PROC = int(os.environ.get("HF_MAP_NUM_PROC", "32"))
-from datasets.builder import DatasetGenerationError
+
+# Local HuggingFace model cache dir. Defaults to the maintainer's cluster path;
+# override with `export LAYERCHECK_MODEL_CACHE=/your/model/cache` (or set it to
+# an empty string to fall back to the default ~/.cache/huggingface location).
+MODEL_CACHE_DIR = os.environ.get(
+    "LAYERCHECK_MODEL_CACHE", "/lvs0/rccs-hpbdrt/minqiu/local_models"
+) or None
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig
 
@@ -54,7 +60,7 @@ class ChatmlSpecialTokens(str, Enum):
         return [c.value for c in cls]
 
 def format_sft(example):
-    # 处理为空的 instruction, input, output
+    # tolerate empty instruction, input or output
     instruction = example.get("instruction", "")
     if instruction:
         instruction = instruction.strip()
@@ -67,12 +73,12 @@ def format_sft(example):
     if output:
         output = output.strip()
 
-    # 构建 prompt
+    # build the prompt
     prompt = instruction
     if user_input:
         prompt += "\n\n" + user_input
 
-    # 创建标准的消息格式
+    # standard message format
     messages = [
         {"role": "user", "content": prompt},
         {"role": "assistant", "content": output}
@@ -82,25 +88,25 @@ def format_sft(example):
 
 def format_conversations(example):
     """
-    处理 conversations 格式的数据
-    输入格式: {"system": "...", "conversations": [{"from": "user", "value": "..."}, {"from": "assistant", "value": "..."}]}
-    输出格式: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
+    Convert a conversations record into the messages format.
+    In:  {"system": "...", "conversations": [{"from": "user", "value": "..."}, ...]}
+    Out: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
     """
     messages = []
     
-    # 添加 system 消息（如果存在）
+    # system message, when present
     if "system" in example and example["system"]:
         system_content = example["system"].strip()
         if system_content:
             messages.append({"role": "system", "content": system_content})
     
-    # 转换 conversations 为 messages
+    # conversations -> messages
     if "conversations" in example:
         for conv in example["conversations"]:
             role = conv.get("from", "")
             content = conv.get("value", "")
             
-            # 将 "from" 映射到 "role"
+            # "from" maps to "role"
             if role == "user":
                 messages.append({"role": "user", "content": content})
             elif role == "assistant":
@@ -112,29 +118,29 @@ def format_conversations(example):
 
 def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_template=False, use_sft_format=False, use_conversations_format=False):
 
-    # 1. 先加载原始数据集
+    # 1. load the raw dataset
     raw_datasets = DatasetDict()
     for split in data_args.splits.split(","):
         # dataset = load_dataset(data_args.dataset_name, 'all-processed', cache_dir=data_args.dataset_path, split=split)
         dataset = load_dataset(data_args.dataset_name, "wikitext-2-raw-v1", cache_dir=data_args.dataset_path, split=split)
         raw_datasets[split.strip()] = dataset
 
-    # 检查数据集列名
+    # inspect the column names
     column_names = raw_datasets["train"].column_names
     print(f"Dataset columns: {column_names}")
 
-    # Conversations 格式化（处理 system + conversations 列）
+    # conversations format: system + conversations columns
     if use_conversations_format and "conversations" in column_names:
-        # 动态获取需要删除的列
+        # drop only the columns that exist
         columns_to_remove = [col for col in ["system", "conversations", "__index_level_0__"]
                            if col in column_names]
         raw_datasets = raw_datasets.map(
             format_conversations,
             remove_columns=columns_to_remove,
         )
-    # SFT格式化
+    # SFT format
     elif use_sft_format and "instruction" in column_names:
-        # 动态获取需要删除的列，只删除存在的列
+        # drop only the columns that exist
         columns_to_remove = [col for col in ["instruction", "input", "output", "__index_level_0__"]
                            if col in column_names]
         raw_datasets = raw_datasets.map(
@@ -142,18 +148,18 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
             remove_columns=columns_to_remove,
         )
 
-    # 如果数据集有 "text" 列但没有 "content" 列，将 "text" 重命名为 "content"
+    # rename "text" to "content" when there is no "content" column
     column_names = raw_datasets["train"].column_names
     if "text" in column_names and "content" not in column_names:
         raw_datasets = raw_datasets.rename_column("text", "content")
         print("Renamed 'text' column to 'content'")
 
-    # 2. 应用 chat template
+    # 2. apply the chat template
     if apply_chat_template and "messages" in raw_datasets["train"].column_names:
         def preprocess(samples):
             batch = [tokenizer.apply_chat_template(conv, tokenize=False) for conv in samples["messages"]]
             return {"content": batch}
-        # 保存原始列名以便后续删除
+        # keep the original column names so they can be dropped
         columns_before_chat = raw_datasets["train"].column_names
         raw_datasets = raw_datasets.map(
             preprocess,
@@ -162,7 +168,7 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
             num_proc=HF_MAP_NUM_PROC,
         )
 
-    # 3. tokenize 成 input_ids
+    # 3. tokenize into input_ids
     def tokenize_function(samples):
         result = tokenizer(
             samples["content"],
@@ -172,7 +178,7 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
         )
         return result
 
-    # 保存tokenize前的列名以便删除
+    # column names before tokenizing, dropped afterwards
     columns_before_tokenize = raw_datasets["train"].column_names
     raw_datasets = raw_datasets.map(
         tokenize_function,
@@ -188,13 +194,13 @@ def create_wikitext_datasets(tokenizer, data_args, training_args, apply_chat_tem
             if len(example["input_ids"]) == 0:
                 return False
         else:
-            # datasets 有时是 pyarrow 数组
+            # datasets can hand back a pyarrow array
             if int(len(example["input_ids"])) == 0:
                 return False
         if "attention_mask" in example:
-            # attention_mask 里至少有一个 1
+            # attention_mask must contain at least one 1
             return any(x == 1 for x in example["attention_mask"])
-        # 没有 attention_mask 也允许，但只要至少有 token
+        # without attention_mask, a non-empty token list is enough
         return True
 
     raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC)
@@ -324,7 +330,7 @@ def create_and_prepare_model(args, data_args, training_args):
         torch_dtype = torch.bfloat16 if training_args.bf16 else torch.float16
         model = AutoModelForCausalLM.from_pretrained(
             args.model_name_or_path,
-            cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models",
+            cache_dir=MODEL_CACHE_DIR,
             quantization_config=bnb_config,
             trust_remote_code=True,
             attn_implementation="flash_attention_2" if getattr(args, "use_flash_attn", False) else "eager",
@@ -379,7 +385,7 @@ def create_and_prepare_model(args, data_args, training_args):
     if special_tokens is not None:
         tokenizer = AutoTokenizer.from_pretrained(
             args.model_name_or_path,
-            cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models",
+            cache_dir=MODEL_CACHE_DIR,
             pad_token=special_tokens.pad_token.value,
             bos_token=special_tokens.bos_token.value,
             eos_token=special_tokens.eos_token.value,
@@ -395,7 +401,7 @@ def create_and_prepare_model(args, data_args, training_args):
     else:
         tokenizer = AutoTokenizer.from_pretrained(
             args.model_name_or_path,
-            cache_dir="/lvs0/rccs-hpbdrt/minqiu/local_models",
+            cache_dir=MODEL_CACHE_DIR,
             trust_remote_code=True,
             use_fast=True,
         )
@@ -447,33 +453,33 @@ def create_and_prepare_model(args, data_args, training_args):
 
 def format_openthoughts(example):
     """
-    处理 OpenThoughts 格式的数据
-    输入格式: {"system": "...", "conversations": [{"from": "user", "value": "..."}, {"from": "assistant", "value": "..."}]}
-    输出格式: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
+    Convert an OpenThoughts record into the messages format.
+    In:  {"system": "...", "conversations": [{"from": "user", "value": "..."}, ...]}
+    Out: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
     
-    OpenThoughts 数据集的特点:
-    - system 包含关于思考过程的提示词（包含 <|begin_of_thought|> 等特殊标记说明）
-    - assistant 的回复包含 <|begin_of_thought|>...<|end_of_thought|> 和 <|begin_of_solution|>...<|end_of_solution|> 结构
+    OpenThoughts specifics:
+    - system carries the reasoning prompt, describing markers such as <|begin_of_thought|>
+    - assistant replies wrap reasoning in <|begin_of_thought|> and the answer in <|begin_of_solution|>
     """
     messages = []
     
-    # 添加 system 消息（如果存在）
+    # system message, when present
     if "system" in example and example["system"]:
         system_content = example["system"].strip()
         if system_content:
             messages.append({"role": "system", "content": system_content})
     
-    # 转换 conversations 为 messages
+    # conversations -> messages
     if "conversations" in example:
         for conv in example["conversations"]:
             role = conv.get("from", "")
             content = conv.get("value", "")
             
-            # 清理内容中的多余空白
+            # strip surrounding whitespace
             if content:
                 content = content.strip()
             
-            # 将 "from" 映射到 "role"
+            # "from" maps to "role"
             if role == "user":
                 messages.append({"role": "user", "content": content})
             elif role == "assistant":
@@ -486,30 +492,30 @@ def format_openthoughts(example):
 
 def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat_template=False):
     """
-    创建并预处理 OpenThoughts 数据集
+    Build and preprocess the OpenThoughts dataset.
     
-    OpenThoughts 数据集特点:
-    - 包含 system 和 conversations 两列
-    - system: 包含思考过程的系统提示词
-    - conversations: 包含 user/assistant 对话，assistant 回复带有结构化思考过程
+    OpenThoughts columns:
+    - system and conversations
+    - system: the reasoning prompt
+    - conversations: the user and assistant turns, with structured reasoning in the replies
     
     Args:
-        tokenizer: 分词器
-        data_args: 数据参数，需包含 dataset_name, dataset_path, splits, max_seq_length
-        training_args: 训练参数
-        apply_chat_template: 是否应用 chat template
+        tokenizer: the tokenizer
+        data_args: needs dataset_name, dataset_path, splits, max_seq_length
+        training_args: training arguments
+        apply_chat_template: whether to apply the chat template
     
     Returns:
-        train_data, valid_data: 处理后的训练集和验证集
+        train_data, valid_data
     """
     
-    # 1. 加载原始数据集
+    # 1. load the raw dataset
     raw_datasets = DatasetDict()
     
-    # 检查是否是 Arrow disk 格式（目录下有 dataset_info.json 或 state.json）
+    # Arrow-on-disk is marked by dataset_info.json or state.json
     is_arrow_format = False
     if data_args.dataset_path and os.path.exists(data_args.dataset_path):
-        # 检查根目录或 split 子目录是否有 Arrow 格式标记文件
+        # the marker may be at the root or inside a split subdirectory
         if os.path.exists(os.path.join(data_args.dataset_path, "dataset_info.json")):
             is_arrow_format = True
         elif os.path.exists(os.path.join(data_args.dataset_path, "train", "dataset_info.json")):
@@ -521,14 +527,14 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
         split = split.strip()
         try:
             if is_arrow_format:
-                # Arrow disk 格式：使用 load_from_disk
+                # Arrow on disk
                 split_path = os.path.join(data_args.dataset_path, split)
                 if os.path.exists(split_path):
                     dataset = load_from_disk(split_path)
                 else:
                     dataset = load_from_disk(data_args.dataset_path)
             else:
-                # HuggingFace cache 格式：使用 load_dataset
+                # HuggingFace cache
                 dataset = load_dataset(
                     data_args.dataset_name, 
                     "default",
@@ -537,7 +543,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
                 )
         except Exception as e:
             print(f"Warning: Error loading split '{split}': {e}")
-            # 如果指定的 split 不存在，尝试只加载 train
+            # fall back to train when the requested split is missing
             if split != "train":
                 print(f"Falling back to 'train' split...")
                 dataset = load_dataset(
@@ -550,14 +556,14 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
                 raise RuntimeError(f"Cannot load dataset {data_args.dataset_name}: {e}")
         raw_datasets[split] = dataset
     
-    # 检查数据集列名
+    # inspect the column names
     column_names = raw_datasets["train"].column_names
     print(f"OpenThoughts Dataset columns: {column_names}")
     print(f"Dataset size: {len(raw_datasets['train'])}")
     
-    # 2. 格式化：将 system + conversations 转换为 messages 格式
+    # 2. system + conversations -> messages
     if "conversations" in column_names:
-        # 动态获取需要删除的列
+        # drop only the columns that exist
         columns_to_remove = [col for col in ["system", "conversations", "__index_level_0__"]
                            if col in column_names]
         raw_datasets = raw_datasets.map(
@@ -570,7 +576,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
     else:
         raise ValueError("OpenThoughts dataset must contain 'conversations' column")
     
-    # 3. 应用 chat template（如果需要）
+    # 3. apply the chat template
     if apply_chat_template and "messages" in raw_datasets["train"].column_names:
         def preprocess(samples):
             batch = []
@@ -580,14 +586,14 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
                     batch.append(text)
                 except Exception as e:
                     print(f"Error applying chat template: {e}")
-                    # 回退：直接拼接内容
+                    # fall back to plain concatenation
                     text = ""
                     for msg in conv:
                         text += f"{msg['role']}: {msg['content']}\n"
                     batch.append(text)
             return {"content": batch}
         
-        # 保存原始列名以便后续删除
+        # keep the original column names so they can be dropped
         columns_before_chat = raw_datasets["train"].column_names
         raw_datasets = raw_datasets.map(
             preprocess,
@@ -598,7 +604,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
         )
         print("Applied chat template")
     elif "messages" in raw_datasets["train"].column_names:
-        # 不使用 chat template，直接拼接 messages
+        # no chat template: concatenate the messages
         def concat_messages(samples):
             batch = []
             for conv in samples["messages"]:
@@ -639,7 +645,7 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
         desc="Tokenizing"
     )
     
-    # 5. 过滤空样本
+    # 5. drop empty samples
     def is_non_empty(example):
         if "input_ids" not in example:
             return False
@@ -655,12 +661,12 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
     
     raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC, desc="Filtering empty samples")
     
-    # 6. 分割训练集和验证集
+    # 6. split train and validation
     train_data = raw_datasets["train"]
     valid_data = raw_datasets.get("test", raw_datasets.get("validation", None))
     
     if valid_data is None:
-        # 如果没有验证集，从训练集中分割
+        # carve a validation set out of train
         raw_datasets = raw_datasets["train"].train_test_split(test_size=0.05, seed=42)
         train_data = raw_datasets["train"]
         valid_data = raw_datasets["test"]
@@ -675,18 +681,18 @@ def create_OpenThoughts_datasets(tokenizer, data_args, training_args, apply_chat
 
 def format_medqa(example):
     """
-    处理 MedQA 格式的数据
-    输入格式: {"instruction": "...", "input": "...", "output": "..."}
-    输出格式: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
+    Convert a MedQA record into the messages format.
+    In:  {"instruction": "...", "input": "...", "output": "..."}
+    Out: {"messages": [{"role": "system/user/assistant", "content": "..."}]}
     
-    MedQA 数据集特点:
-    - instruction: 系统指令（如 "If you are a doctor, please answer the medical questions..."）
-    - input: 患者的问题描述
-    - output: 医生的回复
+    MedQA columns:
+    - instruction: the system instruction, such as "If you are a doctor, please answer..."
+    - input: the patient's question
+    - output: the doctor's reply
     """
     messages = []
     
-    # 获取各字段
+    # read the fields
     instruction = example.get("instruction", "")
     if instruction:
         instruction = instruction.strip()
@@ -699,15 +705,15 @@ def format_medqa(example):
     if output:
         output = output.strip()
     
-    # 将 instruction 作为 system message（如果存在且非空）
+    # instruction becomes the system message
     if instruction:
         messages.append({"role": "system", "content": instruction})
     
-    # 将 input 作为 user message
+    # input becomes the user message
     if user_input:
         messages.append({"role": "user", "content": user_input})
     
-    # 将 output 作为 assistant message
+    # output becomes the assistant message
     if output:
         messages.append({"role": "assistant", "content": output})
     
@@ -716,28 +722,28 @@ def format_medqa(example):
 
 def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_template=False):
     """
-    创建并预处理 MedQA 数据集
+    Build and preprocess the MedQA dataset.
     
-    MedQA 数据集特点:
-    - 包含 instruction, input, output 三列
-    - instruction: 系统指令（通常是 "If you are a doctor, please answer the medical questions..."）
-    - input: 患者的问题描述
-    - output: 医生/模型的回复
+    MedQA columns:
+    - instruction, input and output
+    - instruction: the system instruction, usually "If you are a doctor, please answer..."
+    - input: the patient's question
+    - output: the doctor's reply
     
     Args:
-        tokenizer: 分词器
-        data_args: 数据参数，需包含 dataset_name, dataset_path, splits, max_seq_length
-        training_args: 训练参数
-        apply_chat_template: 是否应用 chat template
+        tokenizer: the tokenizer
+        data_args: needs dataset_name, dataset_path, splits, max_seq_length
+        training_args: training arguments
+        apply_chat_template: whether to apply the chat template
     
     Returns:
-        train_data, valid_data: 处理后的训练集和验证集
+        train_data, valid_data
     """
     
-    # 1. 加载原始数据集
+    # 1. load the raw dataset
     raw_datasets = DatasetDict()
     
-    # 检查是否是 Arrow disk 格式
+    # Arrow-on-disk marker check
     is_arrow_format = False
     if data_args.dataset_path and os.path.exists(data_args.dataset_path):
         if os.path.exists(os.path.join(data_args.dataset_path, "dataset_info.json")):
@@ -751,14 +757,14 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
         split = split.strip()
         try:
             if is_arrow_format:
-                # Arrow disk 格式：使用 load_from_disk
+                # Arrow on disk
                 split_path = os.path.join(data_args.dataset_path, split)
                 if os.path.exists(split_path):
                     dataset = load_from_disk(split_path)
                 else:
                     dataset = load_from_disk(data_args.dataset_path)
             else:
-                # HuggingFace cache 格式：使用 load_dataset
+                # HuggingFace cache
                 dataset = load_dataset(
                     data_args.dataset_name, 
                     "all-processed",
@@ -779,12 +785,12 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
                 raise RuntimeError(f"Cannot load dataset {data_args.dataset_name}: {e}")
         raw_datasets[split] = dataset
     
-    # 检查数据集列名
+    # inspect the column names
     column_names = raw_datasets["train"].column_names
     print(f"MedQA Dataset columns: {column_names}")
     print(f"Dataset size: {len(raw_datasets['train'])}")
     
-    # 2. 格式化：将 instruction + input + output 转换为 messages 格式
+    # 2. instruction + input + output -> messages
     if "instruction" in column_names or "input" in column_names or "output" in column_names:
         columns_to_remove = [col for col in ["instruction", "input", "output", "__index_level_0__"]
                            if col in column_names]
@@ -798,7 +804,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
     else:
         raise ValueError("MedQA dataset must contain 'instruction', 'input', or 'output' columns")
     
-    # 3. 应用 chat template（如果需要）
+    # 3. apply the chat template
     if apply_chat_template and "messages" in raw_datasets["train"].column_names:
         def preprocess(samples):
             batch = []
@@ -808,7 +814,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
                     batch.append(text)
                 except Exception as e:
                     print(f"Error applying chat template: {e}")
-                    # 回退：直接拼接内容
+                    # fall back to plain concatenation
                     text = ""
                     for msg in conv:
                         text += f"{msg['role']}: {msg['content']}\n"
@@ -825,7 +831,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
         )
         print("Applied chat template")
     elif "messages" in raw_datasets["train"].column_names:
-        # 不使用 chat template，直接拼接 messages
+        # no chat template: concatenate the messages
         def concat_messages(samples):
             batch = []
             for conv in samples["messages"]:
@@ -866,7 +872,7 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
         desc="Tokenizing"
     )
     
-    # 5. 过滤空样本
+    # 5. drop empty samples
     def is_non_empty(example):
         if "input_ids" not in example:
             return False
@@ -882,12 +888,12 @@ def create_medqa_datasets(tokenizer, data_args, training_args, apply_chat_templa
     
     raw_datasets = raw_datasets.filter(is_non_empty, num_proc=HF_MAP_NUM_PROC, desc="Filtering empty samples")
     
-    # 6. 分割训练集和验证集
+    # 6. split train and validation
     train_data = raw_datasets["train"]
     valid_data = raw_datasets.get("test", raw_datasets.get("validation", None))
     
     if valid_data is None:
-        # 如果没有验证集，从训练集中分割 5%
+        # carve 5% of train off as validation
         raw_datasets = raw_datasets["train"].train_test_split(test_size=0.05, seed=42)
         train_data = raw_datasets["train"]
         valid_data = raw_datasets["test"]

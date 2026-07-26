@@ -3,7 +3,7 @@ optimizer:
   max_steps_without_checkpoint: 1000
   only_rank0: true
 
-streaming_checkpoint:
+layer_checkpoint:
   should_save_steps_before: 200
   early_interval: 200
 
@@ -29,17 +29,19 @@ training:
   seed: 100
 
 logging:
-  logging_steps: 5
+  # 1 = one loss value per step. Fig 5 plots this directly, so any larger value
+  # would smooth the curve: HF logs the mean loss over the interval.
+  logging_steps: 1
   log_level: info
   logging_strategy: steps
   save_strategy: steps
   save_steps: 10000
   eval_strategy: steps
   eval_steps: 10000
-  # report_to: wandb
-  report_to: none
+  report_to: wandb
+  # report_to: none
 
 runtime:
   use_reentrant: true
   use_flash_attn: true
-  config_file: /home/users/u0001609/StreamingCheck/experiments/configs/deepspeed_config_z3_qlora.yaml
+  config_file: configs/deepspeed_config_z3_qlora.yaml

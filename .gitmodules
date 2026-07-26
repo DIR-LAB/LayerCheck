@@ -2,5 +2,3 @@
 	path = LLMTailor
 	url = https://github.com/SunMinqiu/LLMTailor.git
 	branch = main
-[submodule "external/llmtailor"]
-	url = git@github.com:SunMinqiu/LLMTailor.git

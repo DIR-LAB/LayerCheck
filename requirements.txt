@@ -1,0 +1,36 @@
+# LayerCheck pinned dependencies (pip path).
+# Recommended install is `uv pip install -e .` (see README) — it resolves torch from the
+# CUDA 12.8 index and the local LLMTailor submodule automatically. This file is for
+# plain-pip users; keep it in sync with pyproject.toml. After installing these, run:
+#   pip install -e ./LLMTailor --no-deps
+#   pip install -e . --no-deps
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.9.0
+torchvision==0.24.0
+torchaudio==2.9.0
+triton==3.5.0
+
+# flash-attn prebuilt wheel (torch 2.9 + cu128 + cp311); not on PyPI.
+flash_attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.7.0/flash_attn-2.8.3+cu128torch2.9-cp311-cp311-linux_x86_64.whl
+
+transformers==4.51.3
+accelerate==1.6.0
+trl==0.17.0
+datasets==3.5.1
+safetensors==0.5.2
+tokenizers==0.21.1
+huggingface_hub==0.34.4
+peft==0.17.0
+deepspeed==0.17.4
+bitsandbytes==0.47.0
+
+numpy==1.26.4
+matplotlib==3.10.6
+packaging==24.1
+pyyaml==6.0.1
+tqdm==4.67.1
+sentencepiece==0.2.1
+protobuf==5.29.2
+scipy==1.14.0
+wandb==0.19.1

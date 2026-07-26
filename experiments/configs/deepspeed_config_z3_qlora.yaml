@@ -6,10 +6,10 @@ deepspeed_config:
   offload_param_device: none
   zero_optimization:
     stage: 3
-    # ① 写 checkpoint 时，强制把各 GPU 的 16-bit 分片聚合到 rank-0
+    # 1. gather the 16-bit shards onto rank 0 when writing a checkpoint
     # stage3_gather_16bit_weights_on_model_save: true
-    # ② 把一次可同时聚合的元素上限抬到 1e10（≈20 GB BF16），
-    #    足够容纳 Qwen-14B 的最大权重块
+    # 2. raise the gather limit to 1e10 elements, about 20 GB in bf16, which
+    #    covers the largest weight block in Qwen-14B
     # stage3_max_live_parameters: 1e10
     overlap_comm: false
     # stage3_prefetch_bucket_size: 0

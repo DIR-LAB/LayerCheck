@@ -1,7 +1,7 @@
 import time as _time
 _PROGRAM_START = _time.time()
 
-from streamingcheck.integration.ds_patch import apply_deepspeed_patch
+from layercheck.integration.ds_patch import apply_deepspeed_patch
 apply_deepspeed_patch()
 
 
@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 from typing import Optional
 import re
 from transformers import HfArgumentParser, TrainingArguments, set_seed, DataCollatorForLanguageModeling, TrainerCallback
-from trl import SFTTrainer, SFTConfig
 import torch
 
 # ---- CUDA determinism: must be set before any CUDA op ----
@@ -23,21 +22,17 @@ from torch.optim import AdamW
 from torch import nn  # Also needed for nn.Module type hint
 from collections import defaultdict
 import deepspeed
-from datasets import load_from_disk
 from utilsSFT import create_and_prepare_model, create_wikitext_datasets, create_OpenThoughts_datasets, create_medqa_datasets
-# from my_layer_flag_cb import CheckpointLayerPrinter
-# from streamingcheck.integration.hf_callbacks import MyLayerFlagCB
-from transformers.trainer_utils import is_main_process
 import torch.distributed as dist
-from streamingcheck.integration.hf_trainer import StreamingTrainer as Trainer
-from streamingcheck.integration.hf_callbacks import StreamingCheckpointFlowCallback, StepTimerCallback
-from streamingcheck.integration.optim.adamx import AdamX
-from streamingcheck.integration.experiment_config import create_experiment_config
+from layercheck.integration.hf_trainer import LayerTrainer as Trainer
+from layercheck.integration.hf_callbacks import LayerCheckpointFlowCallback, StepTimerCallback
+from layercheck.integration.optim.adamx import AdamX
+from layercheck.integration.experiment_config import create_experiment_config
 from accelerate import Accelerator
 import inspect
 import warnings
 
-# cb 会在 main 函数中根据参数初始化
+# initialised in main() from the parsed arguments
 cb = None
 
 def unwrap_optimizer(opt):
@@ -51,16 +46,16 @@ class MyLayerFlagCB(TrainerCallback):
         self.should_save_steps_before = should_save_steps_before
 
     def on_step_end(self, args, state, control, **kwargs):
-        # 1. 在 early phase 之前（前 should_save_steps_before 步），保存完整模型
+        # 1. during the early phase, let the full model be saved
         if state.global_step <= self.should_save_steps_before:
             return control
 
-        # 2. 在正常的 save_steps 时，保存完整模型
+        # 2. on the normal save_steps cadence, save the full model
         if state.global_step % state.save_steps == 0:
             return control
 
-        # 3. 训练即将结束时，保存完整模型（避免最后只保存部分层）
-        # 使用 num_train_epochs 时，max_steps 是根据 epochs 计算出来的
+        # 3. save the full model at the end, so the run does not finish on a
+        #    partial checkpoint
         if state.global_step >= state.max_steps - 1:
             return control
 
@@ -155,12 +150,12 @@ class ModelArguments:
     )
 
     # ==================== Experiment Configuration ====================
-    # 实验配置：自动管理目录结构和日志路径
+    # Experiment layout: directory structure and log paths.
     experiments_root: Optional[str] = field(
         default=None,
-        metadata={"help": "实验根目录。如果指定，将使用统一的目录结构。留空则使用传统的 output_dir"},
+        metadata={"help": "Root for all experiments. Set it to use the managed layout; leave empty to use output_dir"},
     )
-    # 注意：如果设置了 experiments_root，output_dir 将被自动设置为 {experiments_root}/{run_name}/checkpoints
+    # With experiments_root set, output_dir becomes {experiments_root}/{run_name}/checkpoints.
 
     # ==================== Optimizer Configuration ====================
     optimizer_type: Optional[str] = field(
@@ -169,71 +164,71 @@ class ModelArguments:
     )
     layer_num: Optional[int] = field(
         default=28,
-        metadata={"help": "模型的 Transformer 层数"},
+        metadata={"help": "Number of transformer layers"},
     )
     checkpoint_threshold: Optional[float] = field(
         default=1000.0,
-        metadata={"help": "Checkpoint 触发阈值：层级更新幅度超过此值时保存该层"},
+        metadata={"help": "Drift threshold. A layer is saved once its accumulated update crosses lr times this"},
     )
     embed_lm_head_checkpoint_threshold: Optional[float] = field(
         default=None,
-        metadata={"help": "Checkpoint 触发阈值：embed 和 lm_head 层级更新幅度超过此值时保存该层"},
+        metadata={"help": "Drift threshold for embed and lm_head"},
     )
     model_ties_embeddings: Optional[bool] = field(
         default=None,
-        metadata={"help": "模型是否共享 input embeddings 和 output head 权重。None 表示自动从 model.config.tie_word_embeddings 读取"},
+        metadata={"help": "Whether input embeddings and the output head share weights. None reads model.config.tie_word_embeddings"},
     )
     max_steps_without_checkpoint: Optional[int] = field(
         default=250,
-        metadata={"help": "强制 checkpoint 间隔：每层最大允许不保存的步数"},
+        metadata={"help": "Forced checkpoint interval: max steps a layer may go unsaved"},
     )
     no_load_optimizer: Optional[bool] = field(
         default=False,
-        metadata={"help": "Resume 时跳过 optimizer / scheduler states，"
-                          "DS 用 bf16 权重重建 optimizer（momentum/variance=0）"},
+        metadata={"help": "On resume, skip optimizer and scheduler states. DeepSpeed rebuilds "
+                          "the optimizer from bf16 weights with momentum and variance at 0"},
     )
 
     # ==================== Logging Configuration ====================
-    # 如果设置了 experiments_root，以下路径会自动生成；否则使用默认值
+    # Derived from experiments_root when it is set.
     update_log_path: Optional[str] = field(
         default=None,
-        metadata={"help": "层级更新幅度日志路径（留空自动生成）"},
+        metadata={"help": "Per-layer update-magnitude log. Leave empty to derive it"},
     )
     mean_weight_log_path: Optional[str] = field(
         default=None,
-        metadata={"help": "层级 mean weight 日志路径（留空自动生成）"},
+        metadata={"help": "Per-layer mean-weight log. Leave empty to derive it"},
     )
     thr_log_path: Optional[str] = field(
         default=None,
-        metadata={"help": "阈值日志路径（留空自动生成）"},
+        metadata={"help": "Threshold log. Leave empty to derive it"},
     )
     flag_log_path: Optional[str] = field(
         default=None,
-        metadata={"help": "Checkpoint 标志日志路径（留空自动生成）"},
+        metadata={"help": "Checkpoint-flag log. Leave empty to derive it"},
     )
     only_rank0: Optional[bool] = field(
         default=True,
-        metadata={"help": "仅在 rank 0 写入日志"},
+        metadata={"help": "Only rank 0 writes logs"},
     )
 
-    # ==================== Streaming Checkpoint Configuration ====================
+    # ==================== Layer Checkpoint Configuration ====================
     should_save_steps_before: Optional[int] = field(
         default=200,
-        metadata={"help": "早期保存策略：在前 N 步内使用更频繁的保存"},
+        metadata={"help": "Save more often during the first N steps"},
     )
     early_interval: Optional[int] = field(
         default=100,
-        metadata={"help": "早期保存间隔：在 should_save_steps_before 步内每 N 步保存一次"},
+        metadata={"help": "Save cadence while below should_save_steps_before"},
     )
 
-    # ==================== Deprecated Parameters (向后兼容) ====================
+    # ==================== Deprecated, kept for older commands ====================
     threshold: Optional[float] = field(
         default=None,
-        metadata={"help": "已弃用，使用 checkpoint_threshold"},
+        metadata={"help": "Deprecated, use checkpoint_threshold"},
     )
     weight_tie: Optional[bool] = field(
         default=None,
-        metadata={"help": "已弃用，使用 model_ties_embeddings"},
+        metadata={"help": "Deprecated, use model_ties_embeddings"},
     )
 
 
@@ -245,12 +240,14 @@ class DataTrainingArguments:
         metadata={"help": "The preference dataset to use."},
     )
     dataset_path: Optional[str] = field(
-        default="/lvs0/rccs-hpbdrt/minqiu/local_dataset",
-        metadata={"help": "Path to local dataset. Will be used instead of dataset_name if provided."},
+        default=None,
+        metadata={"help": "Path to local dataset. Will be used instead of dataset_name if provided. "
+                          "run.sh always supplies this (resolved from configs/datasets.yaml + "
+                          "$LAYERCHECK_DATA_ROOT); only relevant when invoking trainSFT.py directly."},
     )
     dataset_key: Optional[str] = field(
         default=None,
-        metadata={"help": "数据集标识符，用于自动选择 create_dataset 函数。可选: openthoughts, wikitext, medqa"},
+        metadata={"help": "Which dataset builder to use: openthoughts, wikitext or medqa"},
     )
     tokenized_dataset_path: Optional[str] = field(
         default=None,
@@ -276,7 +273,7 @@ class DataTrainingArguments:
     )
 
 
-# 数据集函数映射
+# dataset name -> builder
 DATASET_CREATE_FN_MAP = {
     "openthoughts": create_OpenThoughts_datasets,
     "wikitext": create_wikitext_datasets,
@@ -289,11 +286,11 @@ def get_parameter_groups(model: nn.Module, weight_decay: float):
     1) no_decay parameters divided by layers
     2) decay parameters divided by layers
 
-    使用顺序分配 param_group_id（从 0 开始连续递增）
+    param_group_id is assigned in order, starting at 0.
     """
     no_decay = ["bias", "layernorm", "Layer_norm", "norm"]
 
-    # 分类参数
+    # bucket the parameters
     no_decay_dict = defaultdict(lambda: {"params": []})
     layer_decay_dict = defaultdict(lambda: {"params": []})
 
@@ -346,10 +343,10 @@ def get_parameter_groups(model: nn.Module, weight_decay: float):
             })
             param_group_id += 1
 
-    # 打印每个 param_group 对应的参数名，用于验证层映射
+    # print the parameter names per group, to verify the layer mapping
     param_to_name = {id(p): name for name, p in model.named_parameters()}
     print("=" * 60)
-    print("Param Group Mapping (验证层顺序):")
+    print("Param Group Mapping:")
     print("=" * 60)
     for g in param_groups:
         pgid = g["param_group_id"]
@@ -366,10 +363,10 @@ def main(model_args, data_args, training_args):
     # Set seed for reproducibility
     set_seed(training_args.seed)
 
-    # ==================== 向后兼容处理 ====================
+    # ==================== deprecated argument handling ====================
     if model_args.threshold is not None:
         warnings.warn(
-            "参数 'threshold' 已弃用，请使用 'checkpoint_threshold'",
+            "'threshold' is deprecated, use 'checkpoint_threshold'",
             DeprecationWarning,
             stacklevel=2
         )
@@ -377,27 +374,26 @@ def main(model_args, data_args, training_args):
 
     if model_args.weight_tie is not None:
         warnings.warn(
-            "参数 'weight_tie' 已弃用，请使用 'model_ties_embeddings'",
+            "'weight_tie' is deprecated, use 'model_ties_embeddings'",
             DeprecationWarning,
             stacklevel=2
         )
         model_args.model_ties_embeddings = model_args.weight_tie
 
-    # ==================== 实验配置管理 ====================
+    # ==================== experiment layout ====================
     exp_config = None
     if model_args.experiments_root and training_args.run_name:
-        # 使用新的统一配置系统
         exp_config = create_experiment_config(
             run_name=training_args.run_name,
             experiments_root=model_args.experiments_root,
             auto_create_dirs=True,
         )
 
-        # 自动设置 output_dir 和日志路径
+        # derive output_dir and the log paths
         training_args.output_dir = exp_config.get_output_dir()
         log_paths = exp_config.get_log_paths()
 
-        # 只有在用户未指定时才自动生成
+        # only fill in what the caller left empty
         if model_args.update_log_path is None:
             model_args.update_log_path = log_paths["update_log_path"]
         if model_args.mean_weight_log_path is None:
@@ -409,12 +405,12 @@ def main(model_args, data_args, training_args):
 
         if not dist.is_initialized() or dist.get_rank() == 0:
             print("\n" + "=" * 70)
-            print("实验配置:")
+            print("Experiment layout:")
             print("=" * 70)
             print(exp_config)
             print("=" * 70 + "\n")
 
-            # 写 experiment_info.txt 到 meta/ 子目录（即使后续崩溃也有记录）
+            # write meta/experiment_info.txt now, so a later crash still leaves a record
             from datetime import datetime as _dt
             from pathlib import Path as _Path
             meta_dir = _Path(exp_config.experiment_dir) / "meta"
@@ -444,7 +440,7 @@ def main(model_args, data_args, training_args):
                 f.write(f"per_device_train_batch_size: {training_args.per_device_train_batch_size}\n")
                 f.write(f"resume_from_checkpoint: {training_args.resume_from_checkpoint}\n")
 
-    # 如果未使用 exp_config，确保有默认的日志路径
+    # fall back to default log paths when no experiment layout is used
     if model_args.update_log_path is None:
         model_args.update_log_path = "logs/layer_update_mag.jsonl"
     if model_args.mean_weight_log_path is None:
@@ -454,13 +450,13 @@ def main(model_args, data_args, training_args):
     if model_args.flag_log_path is None:
         model_args.flag_log_path = "logs/checkpoint_flags.jsonl"
 
-    # 如果 unwrap_model 不接受 keep_torch_compile，就给它打个补丁
+    # older transformers has no keep_torch_compile parameter on unwrap_model
     sig = inspect.signature(Accelerator.unwrap_model)
     if "keep_torch_compile" not in sig.parameters:
         original = Accelerator.unwrap_model
 
         def patched_unwrap_model(self, model, *args, **kwargs):
-            # 丢掉 keep_torch_compile，或者其他多余参数
+            # drop the extra keyword
             kwargs.pop("keep_torch_compile", None)
             return original(self, model, *args, **kwargs)
 
@@ -488,7 +484,7 @@ def main(model_args, data_args, training_args):
     class CausalLMDataCollator(DataCollatorForLanguageModeling):
         def __call__(self, features, return_tensors=None):
             batch = super().__call__(features, return_tensors=return_tensors)
-            # 忽略 pad 的标签
+            # ignore padded positions in the loss
             pad_id = tokenizer.pad_token_id
             if "labels" in batch:
                 batch["labels"][batch["labels"] == pad_id] = -100
@@ -502,16 +498,16 @@ def main(model_args, data_args, training_args):
     if training_args.gradient_checkpointing:
         training_args.gradient_checkpointing_kwargs = {"use_reentrant": model_args.use_reentrant}
 
-    # datasets - 根据 dataset_key 自动选择创建函数
+    # pick the dataset builder from dataset_key
     if data_args.dataset_key and data_args.dataset_key in DATASET_CREATE_FN_MAP:
         create_dataset_fn = DATASET_CREATE_FN_MAP[data_args.dataset_key]
         if not dist.is_initialized() or dist.get_rank() == 0:
-            print(f"使用数据集创建函数: {create_dataset_fn.__name__} (dataset_key={data_args.dataset_key})")
+            print(f"Dataset builder: {create_dataset_fn.__name__} (dataset_key={data_args.dataset_key})")
     else:
-        # 默认使用 OpenThoughts（向后兼容）
+        # default for older commands
         create_dataset_fn = create_OpenThoughts_datasets
         if not dist.is_initialized() or dist.get_rank() == 0:
-            print(f"使用默认数据集创建函数: create_OpenThoughts_datasets")
+            print(f"Dataset builder: create_OpenThoughts_datasets (default)")
 
     train_dataset, eval_dataset = create_dataset_fn(
         tokenizer,
@@ -525,38 +521,37 @@ def main(model_args, data_args, training_args):
         training_args.weight_decay
     )
 
-    # 调试：打印参数组信息
+    # param-group summary
     if not dist.is_initialized() or dist.get_rank() == 0:
         print("\n" + "=" * 70)
-        print("参数组统计:")
-        print(f"  总组数: {len(param_groups)}")
+        print("Param groups:")
+        print(f"  groups: {len(param_groups)}")
         pgid_list = [g.get('param_group_id') for g in param_groups]
-        print(f"  param_group_id 范围: {min(pgid_list)} ~ {max(pgid_list)}")
+        print(f"  param_group_id range: {min(pgid_list)} ~ {max(pgid_list)}")
         print("=" * 70 + "\n")
 
-    # 自动检测模型是否共享 embeddings 和 lm_head 权重
+    # detect weight tying from the model config
     if model_args.model_ties_embeddings is None:
-        # 从模型 config 中读取
         model_ties_embeddings = getattr(model.config, 'tie_word_embeddings', False)
         if not dist.is_initialized() or dist.get_rank() == 0:
-            print(f"自动检测 model_ties_embeddings = {model_ties_embeddings} (from model.config.tie_word_embeddings)")
+            print(f"Detected model_ties_embeddings = {model_ties_embeddings} (from model.config.tie_word_embeddings)")
     else:
         model_ties_embeddings = model_args.model_ties_embeddings
 
-    # 验证参数组数量与 AdamX 槽位数是否匹配
+    # the group count has to match the AdamX slot count or logs stay empty
     if model_args.optimizer_type == "adamx":
         expected_slots = model_args.layer_num * 2 + (2 if model_ties_embeddings else 3)
         if not dist.is_initialized() or dist.get_rank() == 0:
-            print(f"\nAdamX 配置:")
+            print(f"\nAdamX:")
             print(f"  layer_num: {model_args.layer_num}")
             print(f"  model_ties_embeddings: {model_ties_embeddings}")
-            print(f"  预期槽位数: {expected_slots}")
-            print(f"  实际参数组数: {len(param_groups)}")
+            print(f"  expected slots: {expected_slots}")
+            print(f"  param groups  : {len(param_groups)}")
             if len(param_groups) != expected_slots:
-                print(f"  ⚠️  警告：参数组数量与槽位数不匹配！日志可能无法写入！")
-                print(f"  ⚠️  缺失 {expected_slots - len(param_groups)} 个参数组")
+                print(f"  WARNING: group count does not match the slot count, logs may stay empty")
+                print(f"  WARNING: {expected_slots - len(param_groups)} groups missing")
             else:
-                print(f"  ✓ 参数组数量与槽位数匹配")
+                print(f"  group count matches the slot count")
             print()
 
     # Create optimizer based on configuration
@@ -584,15 +579,13 @@ def main(model_args, data_args, training_args):
     else:
         raise ValueError(f"Unknown optimizer type: {model_args.optimizer_type}")
 
-    # 初始化 StreamingCheckpointFlowCallback
     global cb
-    cb = StreamingCheckpointFlowCallback(
+    cb = LayerCheckpointFlowCallback(
         should_save_steps_before=model_args.should_save_steps_before,
         early_interval=model_args.early_interval,
     )
 
-    # 创建计时 callback
-    timer_cb = StepTimerCallback(print_every=10)
+    timer_cb = StepTimerCallback(print_every=1)
 
     trainer = Trainer(
         model=model,
@@ -603,9 +596,8 @@ def main(model_args, data_args, training_args):
         # optimizers=(optimizer, None),
         optimizers=(optimizer, None),
         callbacks=[
-        cb,   # 固定步保存（优先级最高）
-        timer_cb,  # 计时 callback
-        # LayerSaveController(layers_to_save=[-1, 1, 2, 32, 33]),  # 如需手动指定
+        cb,          # fixed-cadence saves
+        timer_cb,    # per-step timing
     ],
         data_collator=collator,
         args=TrainingArguments(
@@ -632,7 +624,7 @@ def main(model_args, data_args, training_args):
             output_dir=training_args.output_dir,
             # packing=data_args.packing,
             # remove_unused_columns=False,
-            # ---- wandb / logging 相关 ----
+            # ---- wandb and logging ----
             run_name=training_args.run_name,
             report_to=training_args.report_to,
             seed=training_args.seed,
@@ -648,7 +640,7 @@ def main(model_args, data_args, training_args):
     orig_prepare_inputs = trainer._prepare_inputs
     def safe_prepare_inputs(inputs):
         out = orig_prepare_inputs(inputs)
-        # 确保整型字段为 long 类型
+        # integer fields must be long
         for k in ("input_ids", "attention_mask", "labels", "position_ids"):
             if k in out and isinstance(out[k], torch.Tensor):
                 out[k] = out[k].long()
@@ -664,10 +656,9 @@ def main(model_args, data_args, training_args):
     if training_args.resume_from_checkpoint is not None:
         checkpoint = training_args.resume_from_checkpoint
 
-    # 添加 callback 来测量 checkpoint 加载时间
+    # measure checkpoint load time
     import time
 
-    # 记录 train() 调用前的时间
     train_call_start = time.time()
 
     class CheckpointLoadTimerCallback(TrainerCallback):
@@ -724,7 +715,7 @@ def main(model_args, data_args, training_args):
     trainer.add_callback(load_timer_cb)
 
     if model_args.no_load_optimizer and checkpoint is not None:
-        from streamingcheck.integration.ds_patch import apply_no_optimizer_resume_patch
+        from layercheck.integration.ds_patch import apply_no_optimizer_resume_patch
         apply_no_optimizer_resume_patch()
         if not dist.is_initialized() or dist.get_rank() == 0:
             print("[no-opt-resume] skip optim/scheduler states; AdamX starts fresh.")
@@ -774,7 +765,7 @@ def main(model_args, data_args, training_args):
 
     trainer.train(resume_from_checkpoint=checkpoint)
 
-    # 训练结束后，先 flush 所有异步保存操作
+    # drain the async save queue before anything else
     if trainer.is_deepspeed_enabled and hasattr(trainer.model_wrapped, "_async_flush"):
         if dist.get_rank() == 0:
             print("Flushing async checkpoint saves...")
@@ -785,11 +776,10 @@ def main(model_args, data_args, training_args):
         trainer.accelerator.state.fsdp_plugin.set_state_dict_type("FULL_STATE_DICT")
         trainer.save_model()
     elif trainer.is_deepspeed_enabled:
-        # 对于 DeepSpeed，先尝试保存完整模型
         if dist.get_rank() == 0:
             print("Saving final trained model...")
 
-        # 尝试保存完整模型（可能会因为内存问题失败）
+        # a full save can still fail on OOM
         try:
             trainer.save_model()
         except Exception as e:
@@ -798,17 +788,17 @@ def main(model_args, data_args, training_args):
                 print("[INFO] Model weights are saved in checkpoint format only.")
                 print("[INFO] Use DeepSpeed's zero_to_fp32.py script to convert if needed.")
 
-        # 同步所有进程
+        # barrier
         if dist.is_initialized():
             dist.barrier()
 
-        # 最后一次 flush，确保所有保存完成
+        # final flush
         if hasattr(trainer.model_wrapped, "_async_flush"):
             if dist.get_rank() == 0:
                 print("Final flush of async saves...")
             trainer.model_wrapped._async_flush(close=True)
 
-        # 再次同步
+        # barrier
         if dist.is_initialized():
             dist.barrier()
 
@@ -817,7 +807,7 @@ def main(model_args, data_args, training_args):
     else:
         trainer.save_model()
 
-    # 最终同步，确保所有进程都完成
+    # final barrier
     if dist.is_initialized():
         dist.barrier()
 

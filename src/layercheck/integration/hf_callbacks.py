@@ -2,30 +2,30 @@
 from __future__ import annotations
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict
 
 from transformers import TrainerCallback, TrainingArguments, TrainerState
 from transformers.trainer_callback import ExportableState, TrainerControl
 from transformers.trainer_utils import IntervalStrategy
-from transformers.trainer_utils import SaveStrategy  # 新版里 SaveStrategy 也来自 trainer_utils
+from transformers.trainer_utils import SaveStrategy
 
 import torch.distributed as dist
 
 
 class StepTimerCallback(TrainerCallback):
     """
-    记录每个 training step 的时间，用于分析 checkpoint 和 training 的 overlap。
+Time every training step, to see how far checkpointing overlaps training.
     """
 
     def __init__(self, print_every: int = 10):
         """
         Args:
-            print_every: 每隔多少步打印一次详细时间
+            print_every: how often to print a detailed breakdown
         """
         self.print_every = print_every
         self._step_start_time = None
         self._step_times = []
-        self._ckpt_steps = []  # 记录有 checkpoint 的步
+        self._ckpt_steps = []   # steps that wrote a checkpoint
 
     def on_step_begin(self, args, state, control, **kwargs):
         self._step_start_time = time.time()
@@ -39,11 +39,11 @@ class StepTimerCallback(TrainerCallback):
             if control.should_save:
                 self._ckpt_steps.append(state.global_step)
 
-            # 只在 rank 0 打印
+            # rank 0 prints
             is_main = not dist.is_initialized() or dist.get_rank() == 0
 
             if is_main and state.global_step % self.print_every == 0:
-                # 计算最近 print_every 步的统计
+                # stats over the last print_every steps
                 recent = self._step_times[-self.print_every:]
                 avg_time = sum(t[1] for t in recent) / len(recent)
                 ckpt_in_recent = sum(1 for t in recent if t[2])
@@ -58,7 +58,7 @@ class StepTimerCallback(TrainerCallback):
         if not is_main or not self._step_times:
             return control
 
-        # 汇总统计
+        # final summary
         all_times = [t[1] for t in self._step_times]
         ckpt_times = [t[1] for t in self._step_times if t[2]]
         non_ckpt_times = [t[1] for t in self._step_times if not t[2]]
@@ -86,9 +86,9 @@ class StepTimerCallback(TrainerCallback):
 
         print("=" * 70 + "\n")
 
-        # 打印 ds_patch 的计时统计
+        # timings collected by ds_patch
         try:
-            from streamingcheck.integration.ds_patch import print_timing_summary
+            from layercheck.integration.ds_patch import print_timing_summary
             print_timing_summary()
         except ImportError:
             pass
@@ -96,14 +96,14 @@ class StepTimerCallback(TrainerCallback):
         return control
 
 @dataclass
-class StreamingCheckpointConfig(ExportableState):
+class LayerCheckpointConfig(ExportableState):
     """
-    用于持久化你的自定义配置到 trainer_state.json 的 stateful_callbacks 区域。
+Persist the callback configuration into trainer_state.json.
     """
     should_save_steps_before: int = 200
-    early_interval: int = 100  # 你代码里的“每100步一次”的节奏
+    early_interval: int = 100   # save cadence during the early phase
 
-    # ---- ExportableState 接口 ----
+    # ---- ExportableState ----
     def state(self) -> Dict[str, Any]:
         return {
             "args": {
@@ -114,7 +114,7 @@ class StreamingCheckpointConfig(ExportableState):
         }
 
     @classmethod
-    def from_state(cls, state: Dict[str, Any]) -> "StreamingCheckpointConfig":
+    def from_state(cls, state: Dict[str, Any]) -> "LayerCheckpointConfig":
         args = state.get("args", {})
         return cls(
             should_save_steps_before=int(args.get("should_save_steps_before", 200)),
@@ -122,33 +122,34 @@ class StreamingCheckpointConfig(ExportableState):
         )
 
 
-class StreamingCheckpointFlowCallback(TrainerCallback, ExportableState):
+class LayerCheckpointFlowCallback(TrainerCallback, ExportableState):
     """
-    不改库源码，复刻你对 DefaultFlowCallback.on_step_end 的保存触发逻辑。
-    - 正常 save_steps 触发
-    - 前 should_save_steps_before 步内，每 early_interval 步也触发
-    - 每次触发时写入 control.should_save_layers（默认清空，由其他回调填充也可）
+    Reimplements DefaultFlowCallback.on_step_end's save trigger without patching
+    transformers.
+    - fires on the normal save_steps cadence
+    - also fires every early_interval steps while below should_save_steps_before
+    - clears control.should_save_layers on each trigger, for MyLayerFlagCB to fill
     """
 
     def __init__(self, should_save_steps_before: int = 200, early_interval: int = 100):
-        self.cfg = StreamingCheckpointConfig(
+        self.cfg = LayerCheckpointConfig(
             should_save_steps_before=should_save_steps_before,
             early_interval=early_interval,
         )
 
-    # ---- ExportableState 接口（把配置持久化到 stateful_callbacks）----
+    # ---- ExportableState, persisted into stateful_callbacks ----
     def state(self) -> Dict[str, Any]:
         return self.cfg.state()
 
     @classmethod
-    def from_state(cls, state: Dict[str, Any]) -> "StreamingCheckpointFlowCallback":
-        cfg = StreamingCheckpointConfig.from_state(state)
+    def from_state(cls, state: Dict[str, Any]) -> "LayerCheckpointFlowCallback":
+        cfg = LayerCheckpointConfig.from_state(state)
         return cls(
             should_save_steps_before=cfg.should_save_steps_before,
             early_interval=cfg.early_interval,
         )
 
-    # ---- 训练时逻辑 ----
+    # ---- training-time logic ----
     def on_step_end(
         self,
         args: TrainingArguments,
@@ -183,10 +184,10 @@ class StreamingCheckpointFlowCallback(TrainerCallback, ExportableState):
             and state.global_step % int(self.cfg.early_interval) == 0
         )
         if normal_step_save or early_phase_save:
-            setattr(control, "should_save_layers", [])  # 动态属性即可
+            setattr(control, "should_save_layers", [])
             control.should_save = True
 
-        # ============== End training（结束时再保存一次） ==============
+        # ============== save once more at the end of training ==============
         if state.global_step >= state.max_steps:
             control.should_training_stop = True
             if args.save_strategy == SaveStrategy.STEPS:

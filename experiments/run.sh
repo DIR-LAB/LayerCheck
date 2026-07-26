@@ -1,5 +1,5 @@
 #!/bin/bash
-# StreamingCheck experiment launcher
+# LayerCheck experiment launcher
 #
 # Usage:
 #   ./run.sh orig  --model qwen2.5-7b --dataset openthoughts --threshold 100
@@ -18,6 +18,16 @@ export MKL_NUM_THREADS=4
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
+
+# ==================== Portable path roots ====================
+# All external data/model/output locations are overridable via env vars.
+# Defaults below reproduce the maintainer's cluster layout; override any of
+# them (e.g. `export LAYERCHECK_DATA_ROOT=/my/datasets`) to run elsewhere.
+: "${LAYERCHECK_DATA_ROOT:=/lvs0/rccs-hpbdrt/minqiu/local_datasets}"
+: "${LAYERCHECK_MODEL_CACHE:=/lvs0/rccs-hpbdrt/minqiu/local_models}"
+: "${LAYERCHECK_EXPERIMENTS_ROOT:=/lvs0/rccs-hpbdrt/minqiu/Original_model_experiments}"
+: "${LAYERCHECK_MERGED_ROOT:=/lvs0/rccs-hpbdrt/minqiu/Merged_model_experiments}"
+export LAYERCHECK_DATA_ROOT LAYERCHECK_MODEL_CACHE LAYERCHECK_EXPERIMENTS_ROOT LAYERCHECK_MERGED_ROOT
 
 # ==================== Parse mode ====================
 if [[ $# -lt 1 ]]; then
@@ -45,6 +55,7 @@ if [[ $# -lt 1 ]]; then
     echo "  --epochs N             Num train epochs"
     echo "  --max-steps N          Max training steps"
     echo "  --save-steps N         Full checkpoint every N steps (default: 10000)"
+    echo "  --optimizer-type TYPE   Optimizer: adamx (default) or adamw"
     echo "  --experiments-root P   Override output root directory"
     exit 1
 fi
@@ -63,6 +74,7 @@ RESUME="" MERGE_STEP="" EMBED_THR=""
 NO_LOAD_OPT="" OVERRIDE_EARLY_INTERVAL=""
 OVERRIDE_SEED="" OVERRIDE_LR="" OVERRIDE_EPOCHS="" OVERRIDE_MAX_STEPS=""
 OVERRIDE_MAX_STEPS_NO_CKPT="" OVERRIDE_EXPERIMENTS_ROOT="" OVERRIDE_SAVE_STEPS=""
+OVERRIDE_OPTIMIZER_TYPE=""
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -81,6 +93,7 @@ while [[ $# -gt 0 ]]; do
         --max-steps)          OVERRIDE_MAX_STEPS="$2"; shift 2 ;;
         --experiments-root)   OVERRIDE_EXPERIMENTS_ROOT="$2"; shift 2 ;;
         --save-steps)         OVERRIDE_SAVE_STEPS="$2"; shift 2 ;;
+        --optimizer-type)     OVERRIDE_OPTIMIZER_TYPE="$2"; shift 2 ;;
         *) echo "ERROR: Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -100,7 +113,7 @@ read_yaml_section() {
     # Usage: read_yaml_section <file> <key>
     # Outputs: VAR=VALUE lines for eval
     python3 -c "
-import yaml, sys
+import yaml, sys, os
 with open('$1') as f:
     data = yaml.safe_load(f)
 key = '$2'
@@ -113,24 +126,24 @@ if isinstance(data, dict):
     for k, v in data.items():
         if isinstance(v, dict):
             for k2, v2 in v.items():
-                print(f'{k2}={v2}')
+                print(f'{k2}={os.path.expandvars(str(v2))}')
         else:
-            print(f'{k}={v}')
+            print(f'{k}={os.path.expandvars(str(v))}')
 "
 }
 
 read_yaml_flat() {
     # Read all nested values from defaults.yaml as flat key=value
     python3 -c "
-import yaml
+import yaml, os
 with open('$1') as f:
     data = yaml.safe_load(f)
 for section, values in data.items():
     if isinstance(values, dict):
         for k, v in values.items():
-            print(f'{k}={v}')
+            print(f'{k}={os.path.expandvars(str(v))}')
     else:
-        print(f'{section}={values}')
+        print(f'{section}={os.path.expandvars(str(values))}')
 "
 }
 
@@ -198,6 +211,10 @@ if [[ -n "$OVERRIDE_SAVE_STEPS" ]]; then
     save_steps="$OVERRIDE_SAVE_STEPS"
     OVERRIDES_CHANGED+="  save_steps: ${OVERRIDE_SAVE_STEPS}\n"
 fi
+if [[ -n "$OVERRIDE_OPTIMIZER_TYPE" ]]; then
+    optimizer_type="$OVERRIDE_OPTIMIZER_TYPE"
+    OVERRIDES_CHANGED+="  optimizer_type: ${OVERRIDE_OPTIMIZER_TYPE}\n"
+fi
 
 # ==================== Construct run_name ====================
 RUN_NAME="${MODE}__${MODEL}__${DATASET}__thr${THR}"
@@ -221,6 +238,7 @@ fi
 [[ -n "$OVERRIDE_EPOCHS" ]] && RUN_NAME+="__ep${OVERRIDE_EPOCHS}"
 [[ -n "$OVERRIDE_MAX_STEPS" ]] && RUN_NAME+="__maxsteps${OVERRIDE_MAX_STEPS}"
 [[ -n "$OVERRIDE_SAVE_STEPS" ]] && RUN_NAME+="__save${OVERRIDE_SAVE_STEPS}"
+[[ -n "$OVERRIDE_OPTIMIZER_TYPE" ]] && RUN_NAME+="__opt${OVERRIDE_OPTIMIZER_TYPE}"
 
 # Timestamp
 RUN_NAME+="__$(date +%Y%m%d_%H%M)"
@@ -229,9 +247,9 @@ RUN_NAME+="__$(date +%Y%m%d_%H%M)"
 if [[ -n "$OVERRIDE_EXPERIMENTS_ROOT" ]]; then
     EXPERIMENTS_ROOT="$OVERRIDE_EXPERIMENTS_ROOT"
 elif [[ "$MODE" == "merge" ]]; then
-    EXPERIMENTS_ROOT="/lvs0/rccs-hpbdrt/minqiu/Merged_model_experiments"
+    EXPERIMENTS_ROOT="$LAYERCHECK_MERGED_ROOT"
 else
-    EXPERIMENTS_ROOT="/lvs0/rccs-hpbdrt/minqiu/Original_model_experiments"
+    EXPERIMENTS_ROOT="$LAYERCHECK_EXPERIMENTS_ROOT"
 fi
 
 EXP_DIR="${EXPERIMENTS_ROOT}/${RUN_NAME}"
@@ -292,7 +310,7 @@ CMD+=" --max_steps_without_checkpoint ${max_steps_without_checkpoint}"
 CMD+=" --only_rank0 ${only_rank0}"
 [[ -n "$EMBED_THR" ]] && CMD+=" --embed_lm_head_checkpoint_threshold ${EMBED_THR}"
 
-# Streaming checkpoint
+# Layer checkpoint
 CMD+=" --should_save_steps_before ${should_save_steps_before}"
 CMD+=" --early_interval ${early_interval}"
 

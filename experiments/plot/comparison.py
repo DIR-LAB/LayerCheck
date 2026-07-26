@@ -6,6 +6,7 @@ and contrast the key metrics on one panel.
 """
 from __future__ import annotations
 import json
+import re
 from pathlib import Path
 from typing import Optional, Sequence, Union
 
@@ -26,25 +27,77 @@ def _load_loss(run_path: Union[str, Path]) -> tuple[list[int], list[float]]:
     return [r["step"] for r in rows], [r["loss"] for r in rows]
 
 
-def _load_flag_count(run_path: Union[str, Path]) -> int:
-    p = Path(run_path) / "logs" / "checkpoint_flags.jsonl"
-    if not p.exists():
-        return 0
-    return sum(1 for x in p.read_text().splitlines() if x.strip())
+def _load_loss_from_trainer_state(json_path: Union[str, Path]) -> tuple[list[int], list[float]]:
+    """Extract (steps, losses) from a HF trainer_state.json log_history."""
+    with open(json_path) as f:
+        data = json.load(f)
+    steps, losses = [], []
+    for entry in data.get("log_history", []):
+        if "loss" in entry and "step" in entry:
+            steps.append(entry["step"])
+            losses.append(entry["loss"])
+    return steps, losses
 
 
-def _load_flag_layer_events(run_path: Union[str, Path]) -> int:
-    """Sum of (layers saved in each event). Ie cumulative layer-save count."""
-    p = Path(run_path) / "logs" / "checkpoint_flags.jsonl"
-    if not p.exists():
-        return 0
-    total = 0
-    for line in p.read_text().splitlines():
-        if not line.strip():
+def _load_loss_from_log(log_path: Union[str, Path]) -> tuple[list[int], list[float]]:
+    """Parse a HuggingFace-style loss.log and return (steps, losses).
+
+    Loss entries look like: ``2026-02-03 05:44:02 {'loss': 0.974, ...}``
+    Step-timer lines:       ``... [step-timer] step=10 | ...``
+
+    We infer ``logging_steps`` from step-timer intervals and the number of
+    loss entries between them, then assign a step to each loss entry.
+    """
+    text = Path(log_path).read_text()
+    lines = text.splitlines()
+
+    # Collect loss values and step-timer steps in order of appearance
+    loss_re = re.compile(r"\{.*'loss':\s*([\d.]+)")
+    timer_re = re.compile(r"\[step-timer\]\s*step=(\d+)")
+
+    losses: list[float] = []
+    # (index_in_losses_before_this_timer, step_value)
+    timer_marks: list[tuple[int, int]] = []
+
+    for line in lines:
+        m_loss = loss_re.search(line)
+        if m_loss:
+            losses.append(float(m_loss.group(1)))
             continue
-        obj = json.loads(line)
-        total += len(obj.get("flag", []))
-    return total
+        m_timer = timer_re.search(line)
+        if m_timer:
+            timer_marks.append((len(losses), int(m_timer.group(1))))
+
+    if not losses:
+        return [], []
+
+    # Infer logging_steps from timer marks
+    logging_steps = 1
+    if len(timer_marks) >= 2:
+        # Use consecutive timer pairs to estimate
+        (idx0, s0), (idx1, s1) = timer_marks[0], timer_marks[1]
+        n_between = idx1 - idx0
+        if n_between > 0:
+            logging_steps = (s1 - s0) // n_between
+
+    if logging_steps < 1:
+        logging_steps = 1
+
+    # First step: if we have a timer mark, back-calculate; otherwise assume logging_steps
+    if timer_marks:
+        first_timer_idx, first_timer_step = timer_marks[0]
+        first_step = first_timer_step - first_timer_idx * logging_steps
+        if first_step < logging_steps:
+            first_step = logging_steps
+    else:
+        first_step = logging_steps
+
+    steps = [first_step + i * logging_steps for i in range(len(losses))]
+    return steps, losses
+
+
+
+
 
 
 # ---------- plot functions ----------
@@ -53,36 +106,87 @@ def plot_loss_overlay(
     run_paths: Sequence[Union[str, Path]],
     labels: Sequence[str],
     *,
+    step_offsets: Optional[Sequence[int]] = None,
+    smooth_steps: int = 1,
     figsize: tuple[float, float] = FIGSIZE["single"],
     title: Optional[str] = None,
     colors: Sequence[str] = DEFAULT_COLORS,
     xlabel: str = "Step",
     ylabel: str = "Loss",
-    ylim: Optional[tuple[float, float]] = None,
+    xlim: Optional[tuple[Optional[float], Optional[float]]] = None,
+    ylim: Optional[tuple[Optional[float], Optional[float]]] = None,
+    show_final_loss: bool = True,
+    show_legend: bool = True,
     rc_overrides: Optional[dict] = None,
     save: Optional[Union[str, Path]] = None,
     show_plot: bool = True,
 ) -> plt.Figure:
-    """Overlay loss curves from multiple runs. Ablation quality-preservation figure."""
+    """Overlay loss curves from multiple runs. Ablation quality-preservation figure.
+
+    Each entry in *run_paths* can be:
+    - a run directory (loads ``logs/loss_curve.jsonl``)
+    - a path to a ``.log`` file (parses HF-style training log for loss entries)
+    - a path to a ``trainer_state.json`` file (parses HF trainer state)
+
+    *step_offsets*: optional per-run start step. Steps before this value
+    are skipped (not plotted). Use to trim the early portion of a curve.
+
+    *smooth_steps*: average the loss over blocks of this many steps before
+    plotting. With ``logging_steps: 1`` a per-step curve is noisy, and 5 gives
+    the readable curve at the cost of hiding single-step spikes.
+    """
     apply_defaults()
     if len(run_paths) != len(labels):
         raise ValueError("run_paths and labels must have the same length")
+    if step_offsets is not None and len(step_offsets) != len(run_paths):
+        raise ValueError("step_offsets must have the same length as run_paths")
 
     with style_override(rc_overrides):
         fig, ax = plt.subplots(figsize=figsize)
         for i, (rp, lab) in enumerate(zip(run_paths, labels)):
-            steps, losses = _load_loss(rp)
+            rp = Path(rp)
+            if rp.is_file() and rp.suffix == ".json":
+                steps, losses = _load_loss_from_trainer_state(rp)
+            elif rp.is_file() and rp.suffix == ".log":
+                steps, losses = _load_loss_from_log(rp)
+            else:
+                steps, losses = _load_loss(rp)
+            if step_offsets is not None and step_offsets[i] > 0:
+                pairs = [(s, l) for s, l in zip(steps, losses) if s >= step_offsets[i]]
+                if pairs:
+                    steps, losses = zip(*pairs)
+                else:
+                    steps, losses = [], []
+            if steps and smooth_steps > 1:
+                # Block mean, labelled by the last step in each block. A trailing
+                # partial block is dropped so every point averages the same count.
+                n = (len(steps) // smooth_steps) * smooth_steps
+                steps = [steps[k + smooth_steps - 1] for k in range(0, n, smooth_steps)]
+                losses = [sum(losses[k:k + smooth_steps]) / smooth_steps
+                          for k in range(0, n, smooth_steps)]
+            if steps and show_final_loss:
+                # Find loss at step 1690, or use the last step
+                target_losses = [l for s, l in zip(steps, losses) if s == 1690]
+                if target_losses:
+                    lab = f"{lab} (1690: {target_losses[-1]:.4f})"
+                else:
+                    lab = f"{lab} ({steps[-1]}: {losses[-1]:.4f})"
             ax.plot(steps, losses, color=colors[i % len(colors)],
                     linewidth=0.7, label=lab)
         ax.set_xlabel(xlabel)
         ax.set_ylabel(ylabel)
+        if xlim is not None:
+            ax.set_xlim(xlim)
         if ylim is not None:
             ax.set_ylim(ylim)
-        ax.yaxis.set_major_locator(mticker.MultipleLocator(0.02))
+        # Tick count adapts to the data range instead of a fixed 0.05 spacing,
+        # which crowded the axis on runs whose loss barely moves.
+        ax.yaxis.set_major_locator(mticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]))
         ax.grid(True, linewidth=0.4, alpha=0.5)
         if title:
             ax.set_title(title)
-        ax.legend(frameon=False, loc="best")
+        if show_legend:
+            ax.legend(frameon=False, loc="upper left")
         fig.tight_layout()
         savefig(fig, save)
         if show_plot:
@@ -90,99 +194,8 @@ def plot_loss_overlay(
     return fig
 
 
-def plot_ckpt_count_vs_threshold(
-    run_paths: Sequence[Union[str, Path]],
-    thresholds: Sequence[float],
-    *,
-    figsize: tuple[float, float] = FIGSIZE["single"],
-    title: Optional[str] = None,
-    color: str = DEFAULT_COLORS[0],
-    xlabel: str = "Threshold",
-    ylabel: str = "Checkpoint triggers",
-    log_x: bool = True,
-    rc_overrides: Optional[dict] = None,
-    save: Optional[Union[str, Path]] = None,
-    show_plot: bool = True,
-) -> plt.Figure:
-    """Total checkpoint-trigger count vs threshold. Expect monotonic decrease."""
-    apply_defaults()
-    if len(run_paths) != len(thresholds):
-        raise ValueError("run_paths and thresholds must have the same length")
-    counts = [_load_flag_count(p) for p in run_paths]
-
-    with style_override(rc_overrides):
-        fig, ax = plt.subplots(figsize=figsize)
-        ax.plot(thresholds, counts, marker="o", linewidth=1.5, color=color)
-        if log_x:
-            ax.set_xscale("log")
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel(ylabel)
-        if title:
-            ax.set_title(title)
-        fig.tight_layout()
-        savefig(fig, save)
-        if show_plot:
-            plt.show()
-    return fig
 
 
-def plot_ckpt_storage_vs_threshold(
-    run_paths: Sequence[Union[str, Path]],
-    thresholds: Sequence[float],
-    *,
-    layer_size_bytes: Optional[float] = None,
-    full_ckpt_bytes: Optional[float] = None,
-    baseline_trigger_count: Optional[int] = None,
-    figsize: tuple[float, float] = FIGSIZE["single"],
-    title: Optional[str] = None,
-    color: str = DEFAULT_COLORS[0],
-    baseline_color: str = DEFAULT_COLORS[3],
-    xlabel: str = "Threshold",
-    ylabel: str = "Cumulative checkpoint size (MB)",
-    log_x: bool = True,
-    rc_overrides: Optional[dict] = None,
-    save: Optional[Union[str, Path]] = None,
-    show_plot: bool = True,
-) -> plt.Figure:
-    """Approximate cumulative ckpt storage vs threshold.
-
-    Storage is estimated as (# layer-save events) * layer_size_bytes.
-    If `full_ckpt_bytes` is also supplied, a horizontal baseline line
-    (full_ckpt_bytes * baseline_trigger_count) is drawn for comparison.
-
-    If `layer_size_bytes` is None, the y-axis uses normalized "layer-events"
-    (count of saved-layers summed across all triggers).
-    """
-    apply_defaults()
-    if len(run_paths) != len(thresholds):
-        raise ValueError("run_paths and thresholds must have the same length")
-    events = [_load_flag_layer_events(p) for p in run_paths]
-    if layer_size_bytes is not None:
-        y = [e * layer_size_bytes / (1024 ** 2) for e in events]
-    else:
-        y = events
-        ylabel = "Layer-save events (count)"
-
-    with style_override(rc_overrides):
-        fig, ax = plt.subplots(figsize=figsize)
-        ax.plot(thresholds, y, marker="s", linewidth=1.5, color=color,
-                label="streaming")
-        if full_ckpt_bytes is not None and baseline_trigger_count is not None:
-            baseline = full_ckpt_bytes * baseline_trigger_count / (1024 ** 2)
-            ax.axhline(baseline, color=baseline_color, linestyle="--",
-                       linewidth=1.2, label="full ckpt × N")
-            ax.legend(frameon=False, loc="best")
-        if log_x:
-            ax.set_xscale("log")
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel(ylabel)
-        if title:
-            ax.set_title(title)
-        fig.tight_layout()
-        savefig(fig, save)
-        if show_plot:
-            plt.show()
-    return fig
 
 
 __all__ = [

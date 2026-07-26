@@ -1,4 +1,4 @@
-"""Global plotting style conventions for StreamingCheck.
+"""Global plotting style conventions for LayerCheck.
 
 Golden-ratio default figsize, bold fonts, PDF-first save format.
 All plot functions in this package should:
@@ -76,7 +76,7 @@ def style_override(rc_overrides: Optional[dict] = None):
     Usage (notebook cell)::
 
         with style_override({"font.size": 14, "legend.fontsize": 12}):
-            plot_loss_curve(base, save=...)
+            plot_loss_overlay(runs, labels, save=...)
     """
     if not rc_overrides:
         yield
@@ -99,9 +99,10 @@ def savefig(fig: plt.Figure, out: Optional[Union[str, Path]], also_png: bool = F
         return
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out)
+    fig.savefig(out, facecolor=fig.get_facecolor(), edgecolor='none')
     if also_png:
-        fig.savefig(out.with_suffix(".png"), dpi=200)
+        fig.savefig(out.with_suffix(".png"), dpi=200,
+                    facecolor=fig.get_facecolor(), edgecolor='none')
 
 
 __all__ = [

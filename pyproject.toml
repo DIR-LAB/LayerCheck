@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "streamingcheck"
+name = "layercheck"
 version = "0.1.0"
 description = "Layer-selective checkpointing for LLM training with per-layer update-magnitude monitoring."
 readme = "README.md"
@@ -72,7 +72,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Evaluation notebook (experiments/Evaluation.ipynb)
+# lm-eval-harness for Experiment.ipynb section 11
 eval = ["lm_eval"]
 
 # Unsloth fast finetuning (optional branch in utilsSFT.py)
@@ -82,7 +82,7 @@ unsloth = ["unsloth"]
 dev = ["black", "isort", "ipykernel", "jupyter"]
 
 [project.urls]
-repository = "https://github.com/DIR-LAB/streamingcheck"
+repository = "https://github.com/DIR-LAB/layercheck"
 
 # ---- uv configuration ----
 # Force torch/torchvision/torchaudio to be resolved from the PyTorch CUDA 12.8
@@ -103,4 +103,4 @@ explicit = true
 where = ["src"]
 
 [tool.setuptools.package-data]
-streamingcheck = ["py.typed"]
+layercheck = ["py.typed"]

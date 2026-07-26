@@ -1,6 +1,6 @@
 """
-从 trainer_state.json 提取结构化实验数据。
-用法：python extract_results.py /path/to/experiment_dir
+Extract structured experiment data from trainer_state.json.
+Usage: python extract_results.py /path/to/experiment_dir
 """
 import json
 import re
@@ -9,8 +9,9 @@ from pathlib import Path
 
 
 def _detect_resume_step(exp_dir: Path) -> int:
-    """从 meta/experiment_info.txt 的 resume_from_checkpoint 路径提取 resume step。
-    返回 0 表示非 resume run（不过滤）。"""
+    """Resume step from the resume_from_checkpoint path in meta/experiment_info.txt.
+
+    Returns 0 when this is not a resume run, meaning nothing gets filtered."""
     info_path = exp_dir / "meta" / "experiment_info.txt"
     if not info_path.exists():
         return 0
@@ -19,7 +20,7 @@ def _detect_resume_step(exp_dir: Path) -> int:
             val = line.split(":", 1)[1].strip()
             if val in ("None", ""):
                 return 0
-            # 从路径 .../checkpoint-200 提取数字
+            # .../checkpoint-200 -> 200
             m = re.search(r"checkpoint-(\d+)", val)
             if m:
                 return int(m.group(1))
@@ -29,7 +30,7 @@ def _detect_resume_step(exp_dir: Path) -> int:
 def extract(exp_dir: Path):
     exp_dir = Path(exp_dir)
 
-    # 找 trainer_state.json（在 checkpoints 子目录下）
+    # trainer_state.json lives under checkpoints/
     candidates = list(exp_dir.glob("checkpoints/**/trainer_state.json"))
     if not candidates:
         candidates = list(exp_dir.glob("**/trainer_state.json"))
@@ -37,7 +38,7 @@ def extract(exp_dir: Path):
         print(f"WARNING: trainer_state.json not found in {exp_dir}")
         return
 
-    # Pick the trainer_state.json with the HIGHEST global_step. Streaming
+    # Pick the trainer_state.json with the HIGHEST global_step. Layer
     # checkpoint creates many checkpoint-N dirs per run; glob order is not
     # by step, so just taking [0] would use an early (partial) snapshot.
     def _step_of(path):
@@ -51,7 +52,7 @@ def extract(exp_dir: Path):
     state = json.load(open(chosen))
     log_history = state.get("log_history", [])
 
-    # 检测 resume：只保留本次 run 产生的 log entries
+    # on a resume run, keep only the entries this run produced
     resume_step = _detect_resume_step(exp_dir)
     if resume_step > 0:
         total_before = len(log_history)
@@ -60,7 +61,7 @@ def extract(exp_dir: Path):
 
     print(f"Using: {chosen}  (step={state.get('global_step')}, {len(log_history)} log entries, out of {len(candidates)} candidates)")
 
-    # 1. loss_curve.jsonl — 每条一个 step
+    # 1. loss_curve.jsonl, one record per logged step
     loss_path = exp_dir / "logs" / "loss_curve.jsonl"
     loss_path.parent.mkdir(parents=True, exist_ok=True)
     loss_entries = []

@@ -213,9 +213,27 @@ legacy/
 DESIGN.md
 CLAUDE.md
 
+# Run artifacts, in case LAYERCHECK_EXPERIMENTS_ROOT points inside the repo.
+# run.sh names run dirs <mode>__<model>__<dataset>__thr<K>__<timestamp>.
+orig__*/
+merge__*/
+merged/
+experiments/runs/
+experiments/logs/
+experiments/checkpoints/
+experiments/figures/
+
+# Cluster job output
+slurm-*.out
+nohup.out
+*.err
+
 # Heavy binaries that should never be committed
 *.safetensors
 *.pt
+*.pth
+*.bin
+*.ckpt
 
 # Temporary/working files
 run_dry.sh

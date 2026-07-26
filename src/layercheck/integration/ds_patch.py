@@ -1,32 +1,30 @@
-# streamingcheck/integration/ds_patch.py
+# layercheck/integration/ds_patch.py
 from __future__ import annotations
-import types
 import os
 import queue
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
 from collections import defaultdict
 
 import torch
 import torch.distributed as dist
 
-# --------- 全局计时统计 ----------
+# --------- global timing statistics ----------
 _timing_stats = defaultdict(list)
 _timing_lock = threading.Lock()
 
 def record_timing(name: str, elapsed: float):
-    """记录计时数据"""
+    """Record one timing sample."""
     with _timing_lock:
         _timing_stats[name].append(elapsed)
 
 def get_timing_stats():
-    """获取计时统计"""
+    """Return the collected timings."""
     with _timing_lock:
         return dict(_timing_stats)
 
 def print_timing_summary():
-    """打印计时汇总"""
+    """Print a timing summary."""
     stats = get_timing_stats()
     if not stats:
         print("[Timing] No timing data collected")
@@ -42,13 +40,12 @@ def print_timing_summary():
             print(f"  {name:40s}: avg={avg:.3f}s, total={total:.3f}s, count={len(times)}")
     print("=" * 70 + "\n")
 
-# --------- 只复制张量，容器复用结构（避免深拷贝） ----------
+# --------- snapshot: copy tensors only, reuse the container shape ----------
 def _snapshot_no_deepcopy(obj, _memo=None):
     """
-    生成“异步保存快照”：仅对 Tensor/ndarray 做真实数据复制，
-    其他元数据（int/str/float/bool/None）原样复用，
-    容器（dict/list/tuple/set）只重建一层结构，内部按需处理。
-    使用 _memo 保持共享/别名关系 & 避免重复处理。
+    Build a snapshot for the async save. Tensors and ndarrays are copied for real,
+    scalar metadata is reused as is, and containers are rebuilt one level at a time.
+    _memo preserves aliasing and stops the same object being copied twice.
     """
     if _memo is None:
         _memo = {}
@@ -57,36 +54,36 @@ def _snapshot_no_deepcopy(obj, _memo=None):
     if oid in _memo:
         return _memo[oid]
 
-    # 1) Torch Tensor：必须断开 + 搬 CPU + 克隆
+    # 1) tensors: detach, move to CPU, clone
     if torch.is_tensor(obj):
         out = obj.detach().cpu().clone()
         _memo[oid] = out
         return out
 
-    # 2) NumPy（可选处理，避免遗漏）
+    # 2) numpy arrays
     try:
         import numpy as np
         if isinstance(obj, np.ndarray):
-            out = np.array(obj, copy=True)  # 深拷贝数据，但只限 ndarray
+            out = np.array(obj, copy=True)  # copies the buffer
             _memo[oid] = out
             return out
     except Exception:
         pass
 
-    # 3) 不可变/小对象：直接复用（不会被训练线程改写）
+    # 3) immutable scalars: reuse, the training thread cannot mutate them
     if isinstance(obj, (int, float, str, bool, type(None))):
         return obj
 
-    # 4) dict：只重建一层壳，值递归
+    # 4) dict: rebuild one level, recurse into the values
     if isinstance(obj, dict):
         new_d = {}
         _memo[oid] = new_d
         for k, v in obj.items():
-            # 假设 key 可哈希：通常是 str/int
+            # keys are hashable, normally str or int
             new_d[k] = _snapshot_no_deepcopy(v, _memo)
         return new_d
 
-    # 5) list / tuple：重建容器壳
+    # 5) list and tuple: rebuild the container
     if isinstance(obj, list):
         new_l = []
         _memo[oid] = new_l
@@ -94,14 +91,14 @@ def _snapshot_no_deepcopy(obj, _memo=None):
         return new_l
 
     if isinstance(obj, tuple):
-        # tuple 需要一次性构造；先放占位，保持别名
+        # a tuple is built in one shot, so memo a placeholder first to keep aliases
         placeholder = []
         _memo[oid] = placeholder
         new_t = tuple(_snapshot_no_deepcopy(v, _memo) for v in obj)
         _memo[oid] = new_t
         return new_t
 
-    # 6) set：重建集合（一般很少含张量，这里保险处理）
+    # 6) set: rarely holds tensors, handled for completeness
     if isinstance(obj, set):
         new_s = set()
         _memo[oid] = new_s
@@ -109,13 +106,13 @@ def _snapshot_no_deepcopy(obj, _memo=None):
             new_s.add(_snapshot_no_deepcopy(v, _memo))
         return new_s
 
-    # 7) 其他类型（例如自定义 config 对象）：直接复用引用
-    #    通常它们不可变或不会在训练步骤中被后台线程读取/修改。
+    # 7) anything else, such as a config object: reuse the reference. These are
+    #    immutable or untouched by the training step.
     _memo[oid] = obj
     return obj
 
 
-# --------- 有界异步保存器 ----------
+# --------- bounded async saver ----------
 def _ensure_async_saver(self, max_inflight=2):
     if not hasattr(self, "_async_q"):
         self._async_q = queue.Queue(maxsize=max_inflight)
@@ -128,11 +125,11 @@ def _ensure_async_saver(self, max_inflight=2):
                     break
                 payload, path, enqueue_time = item
                 try:
-                    # 记录从入队到开始保存的等待时间
+                    # time spent waiting in the queue
                     wait_time = time.time() - enqueue_time
                     record_timing("async_queue_wait", wait_time)
 
-                    # 实际磁盘写入
+                    # the actual disk write
                     disk_start = time.time()
                     self.checkpoint_engine.save(payload, path)
                     disk_elapsed = time.time() - disk_start
@@ -144,13 +141,13 @@ def _ensure_async_saver(self, max_inflight=2):
                     print(f"[async-save][ERROR] {e}")
                 finally:
                     self._async_q.task_done()
-        self._async_bg = threading.Thread(target=_loop, daemon=False)  # 改为 non-daemon
+        self._async_bg = threading.Thread(target=_loop, daemon=False)  # non-daemon so the write completes on shutdown
         self._async_bg.start()
 
 def _async_save(self, payload, path):
     _ensure_async_saver(self)
     if getattr(self, "_async_closed", False):
-        # 如果已经关闭，直接同步保存
+        # once closed, fall back to a synchronous save
         try:
             sync_start = time.time()
             self.checkpoint_engine.save(payload, path)
@@ -167,12 +164,12 @@ def _async_flush(self, close=False):
         if close:
             self._async_closed = True
             self._async_q.put(None)
-            self._async_bg.join(timeout=30)  # 最多等待 30 秒
+            self._async_bg.join(timeout=30)  # wait at most 30 s
             if self._async_bg.is_alive():
                 print("[async-save][WARN] Background save thread did not finish in time")
 
 
-# --------- 你的保存函数（只复制张量，避免深拷贝元数据） ----------
+# --------- the patched save path ----------
 def patched__save_zero_checkpoint(self, save_path, tag):
     ckpt_total_start = time.time()
 
@@ -185,7 +182,7 @@ def patched__save_zero_checkpoint(self, save_path, tag):
         dist.broadcast_object_list(obj_list, src=0)
         save_layers = obj_list[0]
 
-    # 注意：调用一次 state_dict（ZeRO 下这也是一个大头，但必须做）
+    # state_dict() is expensive under ZeRO but unavoidable
     state_dict_start = time.time()
     full_optim_sd = self.optimizer.state_dict()
     state_dict_elapsed = time.time() - state_dict_start
@@ -196,10 +193,10 @@ def patched__save_zero_checkpoint(self, save_path, tag):
         num_param_groups = len(full_optim_sd['optimizer_state_dict']["param_groups"])
         bias = num_param_groups // 2
 
-        # 尝试多个来源读取 model_ties_embeddings
+        # model_ties_embeddings can come from several places
         model_ties_embeddings = getattr(self, "model_ties_embeddings", None)
         if model_ties_embeddings is None:
-            # 尝试从 optimizer 的属性读取（可能需要 unwrap DeepSpeed 包装的 optimizer）
+            # from the optimizer, unwrapping the DeepSpeed wrapper if needed
             opt = self.optimizer
             while opt is not None:
                 if hasattr(opt, "model_ties_embeddings"):
@@ -208,7 +205,7 @@ def patched__save_zero_checkpoint(self, save_path, tag):
                 # DeepSpeed wraps optimizer, try to get the inner optimizer
                 opt = getattr(opt, "optimizer", None)
         if model_ties_embeddings is None:
-            # 尝试从 model.config 读取 tie_word_embeddings
+            # from model.config.tie_word_embeddings
             if hasattr(self, "module") and hasattr(self.module, "config"):
                 model_ties_embeddings = getattr(self.module.config, "tie_word_embeddings", False)
             elif hasattr(self, "model") and hasattr(self.model, "config"):
@@ -216,11 +213,11 @@ def patched__save_zero_checkpoint(self, save_path, tag):
             else:
                 model_ties_embeddings = False
         if model_ties_embeddings:
-            # weight_tying = True: embedding 和 lm_head 共享权重
+            # tied: embedding and lm_head share weights
             fixed_keys = [0, bias]
             half_layers = [i + bias for i in real_layers if i not in fixed_keys]
         else:
-            # weight_tying = False: embedding 和 lm_head 不共享权重
+            # untied: embedding and lm_head are separate
             fixed_keys = [0, bias, bias+1]
             half_layers = [i + bias + 1 for i in real_layers if i not in fixed_keys]
 
@@ -231,14 +228,14 @@ def patched__save_zero_checkpoint(self, save_path, tag):
         param_groups = full_optim_sd['optimizer_state_dict']["param_groups"]
         fp32_params  = full_optim_sd['fp32_flat_groups']
 
-        # 仅重建“壳”，内部张量稍后在 snapshot 时复制
+        # rebuild the shell only; tensors are copied by the snapshot below
         opt_sd_shrink = {
             "state": {pid: state_dict[pid] for pid in idx_set if pid in state_dict},
             "param_groups": [g for g in param_groups if g["params"] and (g["params"][0] in idx_set)],
         }
         fp32_shrink = [fp32_params[i] for i in idx_list]
 
-        optim_all = dict(full_optim_sd)  # 浅拷贝外壳（不递归）
+        optim_all = dict(full_optim_sd)  # shallow copy of the outer dict
         optim_all['optimizer_state_dict'] = opt_sd_shrink
         optim_all['fp32_flat_groups']     = fp32_shrink
 
@@ -254,19 +251,19 @@ def patched__save_zero_checkpoint(self, save_path, tag):
             ds_version=torch.__version__,
         )
 
-    # 关键：生成"只复制张量数据"的快照，其他元数据复用（避免深拷贝）
+    # Snapshot copies tensor data and reuses everything else.
     snapshot_start = time.time()
     frozen = _snapshot_no_deepcopy(zero_sd)
     snapshot_elapsed = time.time() - snapshot_start
     record_timing("snapshot_copy", snapshot_elapsed)
 
-    # 入队异步保存，立刻返回继续训练
+    # hand off to the writer thread and return to training
     _async_save(self, frozen, zero_checkpoint_name)
 
     if self.global_rank == 0:
         self._copy_recovery_script(save_path)
 
-    # 记录同步部分的总时间（不含异步磁盘写入）
+    # time the synchronous part only, excluding the background write
     sync_total_elapsed = time.time() - ckpt_total_start
     record_timing("checkpoint_sync_total", sync_total_elapsed)
 
@@ -278,15 +275,14 @@ def patched__save_zero_checkpoint(self, save_path, tag):
 
 def apply_deepspeed_patch():
     """
-    在训练脚本最开始调用一次：
-        from streamingcheck.integration.ds_patch import apply_deepspeed_patch
+    Call once at the top of the training script.
+        from layercheck.integration.ds_patch import apply_deepspeed_patch
         apply_deepspeed_patch()
     """
     import deepspeed
     from deepspeed.runtime.engine import DeepSpeedEngine
     DeepSpeedEngine._save_zero_checkpoint = patched__save_zero_checkpoint
-    DeepSpeedEngine._async_flush = _async_flush  # 暴露 flush 方法
-    # 可选：也可以 patch save_checkpoint，让 should_save_layers 传递更靠前
+    DeepSpeedEngine._async_flush = _async_flush  # expose flush
     return True
 
 
@@ -320,9 +316,9 @@ def apply_no_optimizer_resume_patch():
 
     hf_ds.deepspeed_load_checkpoint = patched
 
-    # 关键：trainer.py 在 import 时已经把原函数绑定到了本地名字上
+    # trainer.py binds the original function to a local name at import time,
     # （from .integrations.deepspeed import deepspeed_load_checkpoint）
-    # 必须同时替换 trainer 模块里的那份引用，否则 patch 不生效
+    # so that reference has to be replaced too or the patch has no effect.
     import transformers.trainer as _trainer_mod
     _trainer_mod.deepspeed_load_checkpoint = patched
 

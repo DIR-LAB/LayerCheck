@@ -1,14 +1,20 @@
+# Dataset registry.
+# `dataset_path` is where the dataset is cached/loaded from on local disk.
+# The ${LAYERCHECK_DATA_ROOT} prefix is expanded when the config is read
+# (see read_yaml_* in run.sh). It defaults to the maintainer's path but can be
+# overridden for any environment:
+#   export LAYERCHECK_DATA_ROOT=/your/datasets/dir
 openthoughts:
   dataset_name: open-thoughts/OpenThoughts-114k
-  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/OpenThoughts-114k
+  dataset_path: ${LAYERCHECK_DATA_ROOT}/OpenThoughts-114k
   batch_size: 4
 
 wikitext:
   dataset_name: Salesforce/wikitext
-  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/wikitext
+  dataset_path: ${LAYERCHECK_DATA_ROOT}/wikitext
   batch_size: 4
 
 medqa:
   dataset_name: Malikeh1375/medical-question-answering-datasets
-  dataset_path: /lvs0/rccs-hpbdrt/minqiu/local_datasets/medical-question-answering-datasets
+  dataset_path: ${LAYERCHECK_DATA_ROOT}/medical-question-answering-datasets
   batch_size: 8
