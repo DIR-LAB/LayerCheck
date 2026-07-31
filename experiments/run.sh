@@ -17,16 +17,21 @@ export MKL_NUM_THREADS=4
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$SCRIPT_DIR"
 
 # ==================== Portable path roots ====================
 # All external data/model/output locations are overridable via env vars.
-# Defaults below reproduce the maintainer's cluster layout; override any of
-# them (e.g. `export LAYERCHECK_DATA_ROOT=/my/datasets`) to run elsewhere.
-: "${LAYERCHECK_DATA_ROOT:=/lvs0/rccs-hpbdrt/minqiu/local_datasets}"
-: "${LAYERCHECK_MODEL_CACHE:=/lvs0/rccs-hpbdrt/minqiu/local_models}"
-: "${LAYERCHECK_EXPERIMENTS_ROOT:=/lvs0/rccs-hpbdrt/minqiu/Original_model_experiments}"
-: "${LAYERCHECK_MERGED_ROOT:=/lvs0/rccs-hpbdrt/minqiu/Merged_model_experiments}"
+# Defaults keep everything inside the repo (under output/, which is gitignored),
+# so a fresh clone runs without configuration. Point them at real storage for
+# anything larger than a smoke test, e.g.
+#   export LAYERCHECK_EXPERIMENTS_ROOT=/scratch/$USER/layercheck/runs
+# LAYERCHECK_MODEL_CACHE defaults to empty, which means the standard
+# ~/.cache/huggingface location.
+: "${LAYERCHECK_DATA_ROOT:=$REPO_ROOT/output/datasets}"
+: "${LAYERCHECK_MODEL_CACHE:=}"
+: "${LAYERCHECK_EXPERIMENTS_ROOT:=$REPO_ROOT/output/runs}"
+: "${LAYERCHECK_MERGED_ROOT:=$REPO_ROOT/output/merged_runs}"
 export LAYERCHECK_DATA_ROOT LAYERCHECK_MODEL_CACHE LAYERCHECK_EXPERIMENTS_ROOT LAYERCHECK_MERGED_ROOT
 
 # ==================== Parse mode ====================

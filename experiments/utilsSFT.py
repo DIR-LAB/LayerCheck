@@ -10,12 +10,11 @@ from datasets import DatasetDict, load_dataset, load_from_disk
 # dataset prep). Set HF_MAP_NUM_PROC=2 or 4 there.
 HF_MAP_NUM_PROC = int(os.environ.get("HF_MAP_NUM_PROC", "32"))
 
-# Local HuggingFace model cache dir. Defaults to the maintainer's cluster path;
-# override with `export LAYERCHECK_MODEL_CACHE=/your/model/cache` (or set it to
-# an empty string to fall back to the default ~/.cache/huggingface location).
-MODEL_CACHE_DIR = os.environ.get(
-    "LAYERCHECK_MODEL_CACHE", "/lvs0/rccs-hpbdrt/minqiu/local_models"
-) or None
+# Local HuggingFace model cache dir. Unset means the standard
+# ~/.cache/huggingface location; point it elsewhere with
+# `export LAYERCHECK_MODEL_CACHE=/your/model/cache` on machines where $HOME is
+# small or offline nodes need a pre-populated cache.
+MODEL_CACHE_DIR = os.environ.get("LAYERCHECK_MODEL_CACHE", "") or None
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig
 

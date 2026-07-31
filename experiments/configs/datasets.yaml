@@ -1,8 +1,9 @@
 # Dataset registry.
 # `dataset_path` is where the dataset is cached/loaded from on local disk.
 # The ${LAYERCHECK_DATA_ROOT} prefix is expanded when the config is read
-# (see read_yaml_* in run.sh). It defaults to the maintainer's path but can be
-# overridden for any environment:
+# (see read_yaml_* in run.sh). It defaults to <repo>/output/datasets; a path
+# that does not exist yet is used as the HuggingFace download cache, so a fresh
+# clone works unconfigured. Point it at shared storage to reuse a download:
 #   export LAYERCHECK_DATA_ROOT=/your/datasets/dir
 openthoughts:
   dataset_name: open-thoughts/OpenThoughts-114k

@@ -78,11 +78,12 @@ Time every training step, to see how far checkpointing overlaps training.
         if non_ckpt_times:
             print(f"  Non-ckpt steps avg:    {sum(non_ckpt_times)/len(non_ckpt_times):.3f}s")
 
-        if ckpt_times and non_ckpt_times:
-            overhead = sum(ckpt_times)/len(ckpt_times) - sum(non_ckpt_times)/len(non_ckpt_times)
-            print("-" * 70)
-            print(f"  Checkpoint overhead:   {overhead:.3f}s per checkpoint step")
-            print(f"  (This is the sync part that blocks training)")
+        # Trainer runs _maybe_log_save_evaluate *after* on_step_end, so the window timed
+        # here closes before the checkpoint is written. These step times are net training
+        # only; the checkpoint cost is in ds_patch's trainer_save_checkpoint.
+        print("-" * 70)
+        print(f"  Sum of step times:     {sum(all_times):.3f}s  (net training, excludes saves)")
+        print(f"  (checkpoint cost is reported separately below, not in these step times)")
 
         print("=" * 70 + "\n")
 

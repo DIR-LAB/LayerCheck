@@ -11,7 +11,7 @@ Instead of periodically saving the entire model and optimizer states, LayerCheck
   Dynamically identifies and stores layers with significant updates, minimizing redundant storage.
 
 - **Low-Contention Incremental I/O**  
-  Uses lightweight and incremental checkpoint operations to reduce contention between training and I/O.
+  Writes far less data per checkpoint, so the blocking I/O window shrinks.
 
 - **Compatibility with Distributed Training**  
   Works with **DeepSpeed ZeRO-3**, and HuggingFace `Trainer` integration.
@@ -124,3 +124,9 @@ bash LLMTailor/examples/start_merge.sh \
   --config_yml out.yaml --output_path merged/ \
   --failure_step 100 --total_layers 16
 ```
+
+---
+
+## Note
+
+All checkpoint writes, LayerCheck's and the baseline's alike, run synchronously on the training thread, so the reported `t_ckpt` includes the disk write. Overlapping I/O with compute is orthogonal to layer-wise selection and composes with it; we leave that to future work.

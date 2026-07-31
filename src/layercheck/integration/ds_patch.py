@@ -9,6 +9,13 @@ from collections import defaultdict
 import torch
 import torch.distributed as dist
 
+# --------- overlap switch ----------
+# Off by default. Overlapping the write with training is orthogonal to layer-wise
+# selection, so every number in the paper is measured with fully blocking writes and
+# LayerCheck is compared against a DeepSpeed baseline that also blocks. Set
+# LAYERCHECK_ASYNC_CKPT=1 (or pass async_save=True) to enable the background writer.
+_ASYNC_SAVE = os.environ.get("LAYERCHECK_ASYNC_CKPT", "0").lower() in ("1", "true", "yes")
+
 # --------- global timing statistics ----------
 _timing_stats = defaultdict(list)
 _timing_lock = threading.Lock()
@@ -38,6 +45,17 @@ def print_timing_summary():
             avg = sum(times) / len(times)
             total = sum(times)
             print(f"  {name:40s}: avg={avg:.3f}s, total={total:.3f}s, count={len(times)}")
+
+    # t_ckpt as the paper defines it: everything the trainer waits on. With the overlap
+    # path off, trainer_save_checkpoint already contains the disk write.
+    blocking = stats.get("trainer_save_checkpoint", [])
+    if blocking:
+        t_ckpt = sum(blocking) + sum(stats.get("async_flush_blocking", []))
+        print("-" * 70)
+        print(f"  {'t_ckpt (blocking, reported)':40s}: total={t_ckpt:.3f}s, "
+              f"count={len(blocking)}, avg={t_ckpt/len(blocking):.3f}s")
+        if not _ASYNC_SAVE:
+            print("  overlap disabled (LAYERCHECK_ASYNC_CKPT=0): disk write is included")
     print("=" * 70 + "\n")
 
 # --------- snapshot: copy tensors only, reuse the container shape ----------
@@ -145,6 +163,13 @@ def _ensure_async_saver(self, max_inflight=2):
         self._async_bg.start()
 
 def _async_save(self, payload, path):
+    if not _ASYNC_SAVE:
+        # Default. The paper reports fully blocking writes, so the disk write stays on
+        # the training thread and shows up in checkpoint_sync_total.
+        sync_start = time.time()
+        self.checkpoint_engine.save(payload, path)
+        record_timing("blocking_disk_write", time.time() - sync_start)
+        return
     _ensure_async_saver(self)
     if getattr(self, "_async_closed", False):
         # once closed, fall back to a synchronous save
@@ -160,7 +185,11 @@ def _async_save(self, payload, path):
 
 def _async_flush(self, close=False):
     if hasattr(self, "_async_q") and not getattr(self, "_async_closed", False):
+        flush_start = time.time()
         self._async_q.join()
+        # Draining at the end of training blocks the trainer, so it belongs in the
+        # checkpoint cost even though the writes themselves ran in the background.
+        record_timing("async_flush_blocking", time.time() - flush_start)
         if close:
             self._async_closed = True
             self._async_q.put(None)
@@ -273,16 +302,60 @@ def patched__save_zero_checkpoint(self, save_path, tag):
     return 'zero' if self.zero_optimization() else 'bf16_zero'
 
 
-def apply_deepspeed_patch():
+def apply_trainer_timing_patch():
+    """
+    Time the whole blocking checkpoint path, not just the ZeRO optimizer shard.
+
+    `checkpoint_sync_total` covers `_save_zero_checkpoint` only. HF Trainer's
+    `_save_checkpoint` also writes model.safetensors, the DeepSpeed model shards,
+    rng_state_*.pth, scheduler.pt and trainer_state.json — several seconds per save
+    that no timer used to see. `trainer_save_checkpoint` is the number to report as
+    t_ckpt, and it is measured identically for LayerCheck and for the baseline.
+    """
+    import transformers.trainer as _trainer_mod
+    Trainer = _trainer_mod.Trainer
+
+    if getattr(Trainer, "_lc_timed_save", False):
+        return False
+
+    original = Trainer._save_checkpoint
+
+    def timed_save_checkpoint(self, *args, **kwargs):
+        start = time.time()
+        try:
+            return original(self, *args, **kwargs)
+        finally:
+            record_timing("trainer_save_checkpoint", time.time() - start)
+
+    Trainer._save_checkpoint = timed_save_checkpoint
+    Trainer._lc_timed_save = True
+    return True
+
+
+def apply_deepspeed_patch(async_save: bool | None = None):
     """
     Call once at the top of the training script.
         from layercheck.integration.ds_patch import apply_deepspeed_patch
         apply_deepspeed_patch()
+
+    async_save=None keeps the LAYERCHECK_ASYNC_CKPT default (off). Pass True only to
+    measure the optional overlap path; the paper's numbers are all taken with it off.
     """
+    global _ASYNC_SAVE
+    if async_save is not None:
+        _ASYNC_SAVE = bool(async_save)
+
     import deepspeed
     from deepspeed.runtime.engine import DeepSpeedEngine
     DeepSpeedEngine._save_zero_checkpoint = patched__save_zero_checkpoint
     DeepSpeedEngine._async_flush = _async_flush  # expose flush
+
+    apply_trainer_timing_patch()
+
+    # Called before dist init, so fall back to the launcher's rank env.
+    if int(os.environ.get("RANK", os.environ.get("LOCAL_RANK", 0))) == 0:
+        mode = "async (overlapped)" if _ASYNC_SAVE else "blocking"
+        print(f"[layercheck] checkpoint writes: {mode}")
     return True
 
 
